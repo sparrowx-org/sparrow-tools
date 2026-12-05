@@ -1,8 +1,8 @@
 # Sparrow Tools
 
-[![Deploy to GitHub Pages](https://github.com/define9/sparrow-tools/actions/workflows/deploy.yml/badge.svg)](https://github.com/define9/sparrow-tools/actions/workflows/deploy.yml)
+[![Deploy to GitHub Pages](https://github.com/sparrowx-org/sparrow-tools/actions/workflows/deploy.yml/badge.svg)](https://github.com/sparrowx-org/sparrow-tools/actions/workflows/deploy.yml)
 
-在线地址：**https://define9.github.io/sparrow-tools/**
+在线地址：**https://sparrowx-org.github.io/sparrow-tools/**
 
 轻量、纯客户端运行的开发者工具箱。首页以卡片式瀑布流展示工具，支持 `⌘K` 快速搜索；所有数据只留在浏览器本地，无后端、无账号、无上传。
 
