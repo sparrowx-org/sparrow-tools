@@ -34,6 +34,7 @@
 | 安全与加密 | JWT 解析、MD5 / SHA-1 / SHA-256 / SHA-512 哈希 |
 | 时间日期 | Unix 时间戳与日期时间互转 |
 | Web 开发 | 颜色转换与 WCAG 对比度、进制转换 |
+| 网络 | 本机 IP 检测（WebRTC 局域网 IP / 热点 IP / 公网 IP） |
 
 JSON 工具箱参考了 [fevrax/json-tools](https://github.com/fevrax/json-tools)（现 Datamorph）的思路：文本 / 树形 / 表格多视图、JSONPath 查询、格式转换与类型生成。
 
@@ -96,6 +97,7 @@ src/
 
 - 所有解析、转换、哈希、二维码生成均在浏览器内完成。
 - 草稿与偏好写入 `localStorage`，不会上传。
+- 「本机 IP 检测」的局域网地址通过 WebRTC 本地获取；公网 IP 需要向 ipify / ipinfo 发起一次查询请求，不会上传本地地址。
 - JWT 工具只做解码，**不验证签名**，页面内已明确提示。
 - 文件类操作通过 `FileReader` / `ArrayBuffer` 本地读取。
 

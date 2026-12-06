@@ -13,6 +13,7 @@ import {
   Clock,
   Palette,
   Calculator,
+  Network,
   type LucideIcon,
 } from "lucide-react";
 
@@ -23,7 +24,8 @@ export type ToolCategory =
   | "文本处理"
   | "安全与加密"
   | "时间日期"
-  | "Web 开发";
+  | "Web 开发"
+  | "网络";
 
 export interface Tool {
   id: string;
@@ -47,6 +49,7 @@ export const categories: { name: ToolCategory; label: string }[] = [
   { name: "安全与加密", label: "安全与加密" },
   { name: "时间日期", label: "时间日期" },
   { name: "Web 开发", label: "Web 开发" },
+  { name: "网络", label: "网络" },
 ];
 
 export const tools: Tool[] = [
@@ -214,6 +217,31 @@ export const tools: Tool[] = [
     keywords: ["颜色", "color", "hex", "rgb", "hsl", "对比度", "contrast", "wcag"],
     accent: "from-fuchsia-500 to-purple-500",
     component: lazy(() => import("@/tools/color")),
+  },
+  {
+    id: "ip",
+    name: "本机 IP 检测",
+    tagline: "局域网 IP · 热点 IP · 公网 IP",
+    description:
+      "通过 WebRTC 探测浏览器能看到的局域网地址，手机开热点时可找到其他设备需要填写的热点 IP，并附带公网出口 IP。",
+    category: "网络",
+    icon: Network,
+    keywords: [
+      "ip",
+      "ipv4",
+      "ipv6",
+      "局域网",
+      "热点",
+      "公网",
+      "gateway",
+      "网关",
+      "webrtc",
+      "网络",
+      "v2ray",
+      "clash",
+    ],
+    accent: "from-cyan-500 to-sky-500",
+    component: lazy(() => import("@/tools/ip")),
   },
   {
     id: "radix",
