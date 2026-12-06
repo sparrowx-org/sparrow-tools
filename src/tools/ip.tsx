@@ -289,8 +289,39 @@ export default function IpTool() {
           </div>
 
           {addresses.length === 0 ? (
-            <div className="rounded-lg border border-dashed px-4 py-10 text-center text-xs text-muted-foreground">
-              {scanning ? "正在收集网络候选地址…" : "点击「开始检测」后显示本机地址"}
+            <div className="space-y-3">
+              <div className="rounded-lg border border-dashed px-4 py-8 text-center text-xs text-muted-foreground">
+                {scanning
+                  ? "正在收集网络候选地址…"
+                  : scanned
+                    ? "未获取到局域网 IP：浏览器可能已隐藏，勾选上方权限后重试。"
+                    : "点击「开始检测」后显示本机地址"}
+              </div>
+              {scanned && (
+                <div className="space-y-2 rounded-lg border border-border/60 bg-muted/20 p-3">
+                  <p className="text-[11px] text-muted-foreground">
+                    常见热点网关（兜底，可直接复制）
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { label: "Android", ip: "192.168.43.1" },
+                      { label: "iPhone", ip: "172.20.10.1" },
+                      { label: "Windows", ip: "192.168.137.1" },
+                    ].map((item) => (
+                      <button
+                        key={item.ip}
+                        type="button"
+                        onClick={() => navigator.clipboard.writeText(item.ip)}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-background px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                      >
+                        <span>{item.label}</span>
+                        <code className="font-mono text-foreground">{item.ip}</code>
+                        <Copy className="size-3" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="space-y-2">
