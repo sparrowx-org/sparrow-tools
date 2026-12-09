@@ -30,13 +30,6 @@ export default function ShareTool() {
 
   return (
     <div className="flex w-full flex-col gap-6 pb-6">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-2xl font-semibold tracking-tight">贴进去，生成短链，发出去</h2>
-        <p className="text-muted-foreground text-sm">
-          支持代码、文本、Markdown、HTML 渲染和任意文件，打开短链即可预览。
-        </p>
-      </div>
-
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="flex flex-col gap-6">
           {/* On narrow screens the result sits right above the form; the wide
