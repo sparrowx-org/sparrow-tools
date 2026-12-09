@@ -34,7 +34,10 @@ export function PasswordGate({ id, title, onUnlock }: { id: string; title: strin
           <Lock className="size-5" />
         </div>
         <CardTitle>需要访问密码</CardTitle>
-        <CardDescription className="truncate">{title}</CardDescription>
+        {/* 标题可能很长（内容首行），限制在卡片内换行显示，避免溢出。 */}
+        <CardDescription className="w-full max-w-full break-all line-clamp-2">
+          {title}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={submit} className="flex flex-col gap-3">
