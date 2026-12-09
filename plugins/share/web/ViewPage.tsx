@@ -11,6 +11,7 @@ import {
   QrCode,
   Trash2,
 } from 'lucide-react'
+import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { toast } from 'sonner'
@@ -122,7 +123,7 @@ export function ViewPage({ id }: { id: string }) {
       <div className="mx-auto flex max-w-md flex-col items-center gap-3 px-4 py-24 text-center">
         <p className="text-lg font-medium">{error ?? '分享不存在'}</p>
         <Button asChild variant="outline">
-          <a href="/">去创建一个</a>
+          <Link href="/tool/share">去创建一个</Link>
         </Button>
       </div>
     )
