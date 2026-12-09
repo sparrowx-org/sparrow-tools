@@ -1,0 +1,9 @@
+.git
+.github
+.next
+node_modules
+out
+dist
+data
+*.log
+.DS_Store

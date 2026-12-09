@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo } from "react";
 import { AlertTriangle, Clock, ShieldAlert } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";

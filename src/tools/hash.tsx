@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { md5 } from "js-md5";
 import { ArrowDownUp } from "lucide-react";

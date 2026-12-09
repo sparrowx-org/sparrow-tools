@@ -2,32 +2,46 @@
 
 [![Deploy to GitHub Pages](https://github.com/sparrowx-org/sparrow-tools/actions/workflows/deploy.yml/badge.svg)](https://github.com/sparrowx-org/sparrow-tools/actions/workflows/deploy.yml)
 
-在线地址：**https://sparrowx-org.github.io/sparrow-tools/**
+在线地址（纯客户端版）：**https://sparrowx-org.github.io/sparrow-tools/**
 
-轻量、纯客户端运行的开发者工具箱。首页以卡片式瀑布流展示工具，支持 `⌘K` 快速搜索；所有数据只留在浏览器本地，无后端、无账号、无上传。
+开发者工具箱：内置工具全部在浏览器本地运行；需要后端的工具以**插件**形式接入，同一套前端可以在「纯静态」和「带服务端」两种模式下运行。
 
-## 技术栈
+## 两种模式
 
-- **Vite + React 19 + TypeScript**，纯静态构建
-- **Tailwind CSS v4 + shadcn 风格组件**，深色 / 浅色主题
-- **CodeMirror 6** 提供类 VS Code 的 JSON 编辑器（语法高亮、括号匹配、折叠、查找、错误提示）
-- **cmdk** 实现 `⌘K` / `/` 命令面板
-- Hash 路由 + 工具懒加载，适配任意静态托管与子路径部署
+| 模式 | 构建 | 能力 |
+| --- | --- | --- |
+| 纯静态 | `pnpm build:static` | 仅客户端工具，产物是 `out/`，可直接放 GitHub Pages / 任意静态托管 |
+| 服务端 | `pnpm build` | 客户端工具 + 服务端插件，Next.js standalone（Node 单进程），一个容器 + 一个数据卷 |
 
-## 功能
+`GET /api/plugins` 会返回服务端可用插件；每个工具都带 `runtime`（`client` / `server`）。纯静态构建里，`runtime: "server"` 的插件会被 codegen 整体剔除，不会出现在首页和 bundle 中。
 
-- 卡片式瀑布流首页，按分类筛选，展示最近使用
-- `⌘K` / `Ctrl+K` 或 `/` 打开命令面板，按名称、描述、关键词搜索工具
-- 深色 / 浅色主题，跟随系统并记忆选择
-- 全部工具按需加载，首页保持轻量
-- 输入草稿、最近使用、主题偏好保存在 `localStorage`（统一 `sparrow:` 前缀）
-- 响应式布局，兼容移动端
+## 快速开始
 
-## 工具清单
+```bash
+pnpm install
+pnpm dev          # http://localhost:3000（会先执行插件 codegen）
+```
+
+带服务端插件运行（开发态）：
+
+```bash
+DATA_DIR=./data pnpm dev
+```
+
+Docker：
+
+```bash
+cp .env.example .env   # 可选
+docker compose up -d --build
+open http://localhost:8080
+./scripts/smoke.sh     # 冒烟测试
+```
+
+## 内置工具
 
 | 分类 | 工具 |
 | --- | --- |
-| 数据格式 | **JSON 工具箱**：类 VS Code 编辑器、文档标签页、VS Code 风格查找/替换、格式化 / 压缩、键名排序、校验、树形视图、表格视图、JSONPath 查询、转义 / 反转义、JSON ⇄ YAML、生成 TypeScript 类型 |
+| 数据格式 | **JSON 工具箱**：类 VS Code 编辑器、文档标签页、查找/替换、格式化 / 压缩、键名排序、校验、树形 / 表格视图、JSONPath 查询、转义、JSON ⇄ YAML、生成 TypeScript 类型 |
 | 编码转换 | Base64（文本 / 文件）、URL 编解码与查询参数解析 |
 | 生成器 | 密码生成器、UUID v4 / 随机字符串、二维码生成 |
 | 文本处理 | 正则测试（高亮 / 分组 / 替换）、文本逐行 Diff |
@@ -36,70 +50,153 @@
 | Web 开发 | 颜色转换与 WCAG 对比度、进制转换 |
 | 网络 | 本机 IP 检测（WebRTC 局域网 IP / 热点 IP / 公网 IP） |
 
-JSON 工具箱参考了 [fevrax/json-tools](https://github.com/fevrax/json-tools)（现 Datamorph）的思路：文本 / 树形 / 表格多视图、JSONPath 查询、格式转换与类型生成。
+插件自带的工具会出现在同一套首页卡片、分类和 `⌘K` 搜索里，例如 `share` 插件提供的「临时分享」。
 
-## 开发
+## 插件机制
+
+插件是仓库里 `plugins/<id>/` 目录，构建前由 `scripts/gen-plugins.mjs` 扫描并生成注册表与路由：
+
+> 完整的 manifest 契约、前端/服务端约定和新增插件清单见 **[docs/plugins.md](docs/plugins.md)**。
+
+宿主模型：插件由 Sparrow Tools 统一托管，构建期被编进同一个 Next.js 应用，运行时只有一个 Node 进程、一个端口，插件路由进程内直接调用；隔离仅限模块与路径命名空间，不支持独立部署。
+
+```
+plugins/share/
+  plugin.json          # 元数据 + 前端入口 + 服务端路由声明
+  web/                 # React 前端（tool 入口与页面）
+  server/              # Next Route Handlers（可选）
+  server/routes/**     # 自动挂到 /api/p/share/**
+  server/root/**       # 声明为 rootRoutes 的短链，例如 /raw/[id]
+```
+
+`plugin.json` 示例：
+
+```json
+{
+  "id": "share",
+  "name": "Show Me Now",
+  "runtime": "server",
+  "tool": {
+    "name": "临时分享",
+    "tagline": "贴内容 · 传文件 · 生成短链",
+    "description": "……",
+    "category": "网络",
+    "icon": "Share2",
+    "keywords": ["分享", "短链"],
+    "entry": "web/index.tsx"
+  },
+  "server": {
+    "routes": "server/routes",
+    "rootRoutes": [{ "path": "raw/[id]", "source": "server/root/raw/[id]/route.ts" }],
+    "init": "server/init.ts"
+  },
+  "pages": [{ "path": "s/[id]", "source": "web/ViewPage.tsx" }]
+}
+```
+
+codegen 会生成（已在 `.gitignore` 中，构建前自动重建）：
+
+- `src/plugins/manifests.generated.ts`：纯数据清单
+- `src/plugins/registry.generated.ts`：`next/dynamic` 懒加载的前端工具注册表
+- `src/app/api/p/<id>/**/route.ts`：服务端路由 re-export
+- `src/app/<path>/page.tsx`：插件声明的页面（如 `/s/[id]`）
+- `src/plugins/init.generated.ts` + `src/instrumentation.ts`：服务端启动钩子
+
+约束：
+
+- 插件目录名必须等于 `id`，只能用小写字母、数字和连字符。
+- 服务端 route handler 需导出标准 HTTP 方法（`GET` / `POST` / `DELETE` …），宿主按 Node runtime 包装。
+- 插件前端可以直接使用宿主的 `@/components/ui/*`、`@/lib/*`；共享 `sparrow:` 前缀的 `localStorage` 约定。
+- `runtime` 必填：`client` 表示纯浏览器工具，`server` 表示依赖服务端插件（纯静态构建时跳过）。首页卡片、工具页和 `⌘K` 搜索都会标注「客户端 / 服务端」。
+
+## share 插件（Show Me Now）
+
+贴代码 / 文本、Markdown、HTML 或上传任意文件，生成短链：
+
+- 代码自动识别语言并高亮，Markdown 渲染，HTML 走沙箱 iframe
+- 图片 / 音视频 / PDF 内联预览（服务端支持 Range）
+- 过期时间（默认 1 天）、访问密码、自定义别名、创建时返回删除令牌
+- 内容按 sha256 去重落盘，元数据存 SQLite；过期内容由后台任务清理
+
+接口（`BASE_URL` 默认取请求 Host）：
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| POST | `/api/p/share/shares` | 创建，支持 JSON 或 `multipart/form-data`（`file` / `content` / `title` / `kind` / `lang` / `password` / `ttl` / `alias`） |
+| GET | `/api/p/share/shares/{id}` | 元信息；带密码且未解锁时返回 `locked: true` |
+| POST | `/api/p/share/shares/{id}/unlock` | 提交访问密码，成功后写解锁 Cookie |
+| DELETE | `/api/p/share/shares/{id}` | 凭 `X-Delete-Token` 删除 |
+| GET | `/raw/{id}` | 原始文本（`text/plain`） |
+| GET | `/p/{id}` | 内联预览（原始 MIME） |
+| GET | `/d/{id}` | 下载 |
+| GET | `/api/p/share/config` | 上传上限 / TTL 配置 |
 
 ```bash
-pnpm install
-pnpm dev        # 本地开发
-pnpm typecheck  # 类型检查
-pnpm build      # 构建到 dist/
-pnpm preview    # 预览生产构建
+curl -X POST localhost:8080/api/p/share/shares \
+  -H 'Content-Type: application/json' \
+  -d '{"content":"package main","kind":"code","lang":"go","ttl":3600}'
 ```
 
-建议使用 Node 20+，依赖通过 pnpm 管理。
+## 环境变量
 
-## 部署
-
-构建产物在 `dist/`，使用相对路径，可直接放到任意子目录。路由使用 hash（`#/tool/json`），服务器无需 rewrite 配置。
-
-Caddy 示例：
-
-```caddyfile
-example.com {
-  root * /var/www/sparrow-tools
-  file_server
-}
-```
-
-Nginx 示例：
-
-```nginx
-server {
-  listen 80;
-  root /var/www/sparrow-tools;
-  index index.html;
-  location / {
-    try_files $uri $uri/ /index.html;
-  }
-}
-```
+| 变量 | 默认 | 说明 |
+| --- | --- | --- |
+| `PORT` | `3000`（dev）/ `8080`（容器） | 监听端口 |
+| `DATA_DIR` | `data` | SQLite、blob 与密钥目录 |
+| `BASE_URL` | 空 | 生成短链用的对外地址，留空取请求 Host |
+| `UPLOAD_TOKEN` | 空 | 非空时创建分享必须带 `X-Upload-Token` |
+| `MAX_UPLOAD_BYTES` | `52428800` | 单个内容上限 |
+| `DEFAULT_TTL_SECONDS` | `86400` | 默认有效期，`0` 表示永不过期 |
+| `MAX_TTL_DAYS` | `365` | 客户端可指定的最长有效期 |
+| `CLEANUP_INTERVAL_SECONDS` | `600` | 过期清理间隔 |
+| `SECRET` | 自动生成 | 解锁 Cookie 的 HMAC 密钥 |
+| `SPARROW_BASE_PATH` | 空 | 部署在子路径时设置，例如 `/sparrow-tools` |
 
 ## 目录结构
 
 ```
 src/
-  components/      通用组件、shadcn 风格 UI、JSON 编辑器
-  lib/             工具注册表、主题、路由、存储、格式化逻辑
-  pages/           首页、工具页、404
-  tools/           各工具实现（懒加载）
+  app/                 Next App Router：首页、工具页、API、插件页面
+  components/          通用组件、shadcn 风格 UI、JSON 编辑器
+  lib/                 工具元数据、注册表、主题、存储
+  tools/               内置客户端工具（懒加载）
+  plugins/             codegen 生成的注册表 / 清单 / 启动钩子
+plugins/
+  share/               第一个服务端插件（原 show-me-now）
+scripts/
+  gen-plugins.mjs      插件扫描与代码生成
 ```
 
-新增工具只需：
+## 开发命令
 
-1. 在 `src/tools/` 下新增组件；
-2. 在 `src/lib/tools.tsx` 中注册名称、描述、分类、图标、关键词与懒加载入口。
+```bash
+pnpm dev          # 生成插件产物 + 开发服务器
+pnpm typecheck    # 类型检查
+pnpm build        # 服务端模式构建（standalone）
+pnpm build:static # 纯静态构建（out/，仅客户端工具）
+pnpm plugins      # 只跑插件 codegen
+```
 
-首页卡片、分类、搜索和命令面板会自动生效。
+Node 20+（推荐 24），依赖用 pnpm 管理；也可以用 `mise install` 安装 `mise.toml` 里的版本。
+
+## 部署
+
+**GitHub Pages（纯静态）**：workflow 使用 `pnpm build:static`，`SPARROW_BASE_PATH=/sparrow-tools`，上传 `out/`。
+
+**自建服务（Docker）**：
+
+```bash
+docker compose up -d --build
+```
+
+数据在命名卷 `sparrow-data`（容器内 `/data`）。需要 HTTPS 时在前面加反向代理并设置 `BASE_URL`。
 
 ## 数据与隐私
 
-- 所有解析、转换、哈希、二维码生成均在浏览器内完成。
-- 草稿与偏好写入 `localStorage`，不会上传。
-- 「本机 IP 检测」的局域网地址通过 WebRTC 本地获取；公网 IP 需要向 ipify / ipinfo 发起一次查询请求，不会上传本地地址。
-- JWT 工具只做解码，**不验证签名**，页面内已明确提示。
-- 文件类操作通过 `FileReader` / `ArrayBuffer` 本地读取。
+- 内置客户端工具的解析、转换、哈希、二维码生成全部在浏览器内完成，不上传。
+- share 插件只把用户主动提交的内容写到服务端 `DATA_DIR`；访问密码用 scrypt 存储，删除令牌只存 sha256。
+- HTML / SVG 预览带 `Content-Security-Policy: sandbox`，iframe 不授予 `allow-same-origin`。
+- JWT 工具只解码，**不验证签名**。
 
 ## License
 

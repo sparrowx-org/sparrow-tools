@@ -1,0 +1,34 @@
+services:
+  sparrow-tools:
+    build:
+      context: .
+    image: sparrow-tools:latest
+    container_name: sparrow-tools
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      PORT: "8080"
+      DATA_DIR: /data
+      TZ: Asia/Shanghai
+      # 生成短链用的对外地址；留空则取请求的 Host。
+      BASE_URL: ${BASE_URL:-}
+      # 非空时，创建分享必须带 X-Upload-Token。
+      UPLOAD_TOKEN: ${UPLOAD_TOKEN:-}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-52428800}
+      DEFAULT_TTL_SECONDS: ${DEFAULT_TTL_SECONDS:-86400}
+      MAX_TTL_DAYS: ${MAX_TTL_DAYS:-365}
+      CLEANUP_INTERVAL_SECONDS: ${CLEANUP_INTERVAL_SECONDS:-600}
+      # 部署在子路径时设置，例如 /sparrow-tools。
+      SPARROW_BASE_PATH: ${SPARROW_BASE_PATH:-}
+    volumes:
+      - sparrow-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  sparrow-data:

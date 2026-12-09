@@ -7,3 +7,24 @@ dist-ssr
 !.vscode/extensions.json
 .idea
 *.log
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# share 插件运行时数据
+data/
+
+# 插件 codegen 产物（构建前由 scripts/gen-plugins.mjs 生成）
+src/plugins/manifests.generated.ts
+src/plugins/registry.generated.ts
+src/plugins/init.generated.ts
+src/plugins/.generated.json
+src/instrumentation.ts
+src/app/api/
+src/app/s/
+src/app/raw/
+src/app/p/
+src/app/d/

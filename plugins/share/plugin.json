@@ -1,0 +1,37 @@
+{
+  "id": "share",
+  "name": "Show Me Now",
+  "version": "0.1.0",
+  "description": "内网轻量分享：贴一段文本或丢一个文件，生成短链即可预览。",
+  "runtime": "server",
+  "tool": {
+    "name": "临时分享",
+    "tagline": "贴内容 · 传文件 · 生成短链",
+    "description": "把代码、文本、Markdown、HTML 或任意文件生成短链，对方打开就能预览；支持过期时间、访问密码、自定义短链和删除令牌。",
+    "category": "网络",
+    "icon": "Share2",
+    "keywords": [
+      "share",
+      "分享",
+      "短链",
+      "paste",
+      "粘贴",
+      "文件",
+      "上传",
+      "预览",
+      "临时"
+    ],
+    "accent": "from-amber-500 to-orange-500",
+    "entry": "web/index.tsx"
+  },
+  "server": {
+    "routes": "server/routes",
+    "rootRoutes": [
+      { "path": "raw/[id]", "source": "server/root/raw/[id]/route.ts" },
+      { "path": "p/[id]", "source": "server/root/p/[id]/route.ts" },
+      { "path": "d/[id]", "source": "server/root/d/[id]/route.ts" }
+    ],
+    "init": "server/init.ts"
+  },
+  "pages": [{ "path": "s/[id]", "source": "web/ViewPage.tsx" }]
+}

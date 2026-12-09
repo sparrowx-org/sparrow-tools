@@ -1,5 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
-import { ArrowLeft, Lock } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Cloud, Lock } from "lucide-react";
 import type { Tool } from "@/lib/tools";
 
 export function ToolLayout({ tool, children }: { tool: Tool; children: ReactNode }) {
@@ -7,13 +10,13 @@ export function ToolLayout({ tool, children }: { tool: Tool; children: ReactNode
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2.5">
       <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1">
-        <a
-          href="#/"
+        <Link
+          href="/"
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="size-4" />
           全部工具
-        </a>
+        </Link>
         <span className="h-4 w-px bg-border" />
         <div className="flex min-w-0 items-center gap-2">
           <Icon className="size-4 shrink-0 text-muted-foreground" />
@@ -22,10 +25,17 @@ export function ToolLayout({ tool, children }: { tool: Tool; children: ReactNode
         <span className="hidden truncate text-xs text-muted-foreground sm:inline">
           {tool.tagline}
         </span>
-        <span className="ml-auto hidden items-center gap-1 text-[11px] text-muted-foreground/70 md:inline-flex">
-          <Lock className="size-3" />
-          本地运行
-        </span>
+        {tool.runtime === "server" ? (
+          <span className="ml-auto hidden items-center gap-1 text-[11px] text-muted-foreground/70 md:inline-flex">
+            <Cloud className="size-3" />
+            服务端运行
+          </span>
+        ) : (
+          <span className="ml-auto hidden items-center gap-1 text-[11px] text-muted-foreground/70 md:inline-flex">
+            <Lock className="size-3" />
+            客户端运行
+          </span>
+        )}
       </div>
 
       {tool.workspace ? (

@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, Clock3, RotateCw } from "lucide-react";
 import { Input } from "@/components/ui/input";

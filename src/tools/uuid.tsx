@@ -1,3 +1,5 @@
+"use client";
+
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";

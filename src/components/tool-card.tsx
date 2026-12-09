@@ -1,3 +1,6 @@
+"use client";
+
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { Tool } from "@/lib/tools";
 import { cn } from "@/lib/utils";
@@ -5,8 +8,8 @@ import { cn } from "@/lib/utils";
 export function ToolCard({ tool, index = 0 }: { tool: Tool; index?: number }) {
   const Icon = tool.icon;
   return (
-    <a
-      href={`#/tool/${tool.id}`}
+    <Link
+      href={`/tool/${tool.id}`}
       className="masonry-item group block animate-in-up"
       style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}
     >
@@ -46,6 +49,16 @@ export function ToolCard({ tool, index = 0 }: { tool: Tool; index?: number }) {
           <span className="rounded-full bg-muted px-2 py-0.5 text-[10.5px] font-medium text-muted-foreground">
             {tool.category}
           </span>
+          <span
+            className={cn(
+              "rounded-full px-2 py-0.5 text-[10.5px] font-medium",
+              tool.runtime === "server"
+                ? "bg-sky-500/12 text-sky-600 dark:text-sky-400"
+                : "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
+            )}
+          >
+            {tool.runtime === "server" ? "服务端" : "客户端"}
+          </span>
           {tool.keywords.slice(0, 3).map((keyword) => (
             <span
               key={keyword}
@@ -56,6 +69,6 @@ export function ToolCard({ tool, index = 0 }: { tool: Tool; index?: number }) {
           ))}
         </div>
       </article>
-    </a>
+    </Link>
   );
 }

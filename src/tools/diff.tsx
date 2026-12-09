@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo } from "react";
 import { diffLines } from "diff";
 import { Textarea } from "@/components/ui/textarea";

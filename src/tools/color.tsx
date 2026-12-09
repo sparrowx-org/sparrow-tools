@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo, useState } from "react";
 import { Check, Palette } from "lucide-react";
 import { Input } from "@/components/ui/input";

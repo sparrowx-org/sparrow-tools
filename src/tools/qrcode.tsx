@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
 import * as QRCode from "qrcode";
 import { Download } from "lucide-react";

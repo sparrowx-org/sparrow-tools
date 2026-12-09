@@ -1,4 +1,7 @@
+"use client";
+
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Command as CommandIcon, Moon, Sun } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -11,7 +14,6 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { searchTools, tools, type Tool } from "@/lib/tools";
-import { navigate } from "@/lib/use-hash-route";
 import { getRecentTools, pushRecentTool } from "@/lib/recent";
 import { cn } from "@/lib/utils";
 
@@ -38,7 +40,7 @@ function ToolRow({ tool, onPick }: { tool: Tool; onPick: (id: string) => void })
         </span>
       </span>
       <span className="shrink-0 text-[10px] text-muted-foreground/70">
-        {tool.category}
+        {tool.category} · {tool.runtime === "server" ? "服务端" : "客户端"}
       </span>
     </CommandItem>
   );
@@ -51,6 +53,7 @@ interface CommandMenuProps {
 }
 
 export function CommandMenu({ open, onOpenChange, onToggleTheme }: CommandMenuProps) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [recent, setRecent] = useState<string[]>([]);
 
@@ -70,7 +73,7 @@ export function CommandMenu({ open, onOpenChange, onToggleTheme }: CommandMenuPr
   function pick(id: string) {
     pushRecentTool(id);
     onOpenChange(false);
-    navigate(`/tool/${id}`);
+    router.push(`/tool/${id}`);
   }
 
   return (
@@ -128,7 +131,7 @@ export function CommandMenu({ open, onOpenChange, onToggleTheme }: CommandMenuPr
                     value="首页 全部工具 home"
                     onSelect={() => {
                       onOpenChange(false);
-                      navigate("/");
+                      router.push("/");
                     }}
                     className="gap-3 py-2.5"
                   >

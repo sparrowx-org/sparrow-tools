@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo } from "react";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";

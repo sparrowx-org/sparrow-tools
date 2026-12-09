@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo, useState, type ReactNode } from "react";
 import * as yaml from "js-yaml";
 import { JSONPath } from "jsonpath-plus";

@@ -1,3 +1,5 @@
+"use client";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FileJson, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
