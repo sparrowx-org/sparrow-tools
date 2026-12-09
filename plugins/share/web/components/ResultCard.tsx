@@ -3,9 +3,10 @@
 import { Check, Copy, ExternalLink, QrCode, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { api, type Share } from "../lib/api"
+import { api, ApiError, type Share } from "../lib/api"
 import { copyText } from "../lib/clipboard"
 import { formatBytes, formatExpiry } from "../lib/format"
+import { forget } from "../lib/recent"
 import { QrPanel } from "./QrPanel"
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -37,10 +38,17 @@ export function ResultCard({ share, onDeleted }: ResultCardProps) {
     setDeleting(true)
     try {
       await api.remove(share.id, share.delete_token)
+      forget(share.id)
       toast.success('已删除')
       onDeleted?.(share.id)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : '删除失败')
+      if (error instanceof ApiError && error.status === 404) {
+        forget(share.id)
+        toast.success('该分享已不存在，已从本机列表移除')
+        onDeleted?.(share.id)
+      } else {
+        toast.error(error instanceof Error ? error.message : '删除失败')
+      }
     } finally {
       setDeleting(false)
     }

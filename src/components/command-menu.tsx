@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Command as CommandIcon, Moon, Sun } from "lucide-react";
+import { Check, Command as CommandIcon, Monitor, Moon, Sun } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
   Command,
@@ -16,6 +16,7 @@ import {
 import { searchTools, tools, type Tool } from "@/lib/tools";
 import { getRecentTools, pushRecentTool } from "@/lib/recent";
 import { cn } from "@/lib/utils";
+import type { ThemePreference } from "@/lib/use-theme";
 
 function ToolRow({ tool, onPick }: { tool: Tool; onPick: (id: string) => void }) {
   const Icon = tool.icon;
@@ -50,9 +51,17 @@ interface CommandMenuProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onToggleTheme: () => void;
+  themePreference?: ThemePreference;
+  onSelectTheme?: (preference: ThemePreference) => void;
 }
 
-export function CommandMenu({ open, onOpenChange, onToggleTheme }: CommandMenuProps) {
+export function CommandMenu({
+  open,
+  onOpenChange,
+  onToggleTheme,
+  themePreference = "system",
+  onSelectTheme,
+}: CommandMenuProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [recent, setRecent] = useState<string[]>([]);
@@ -113,20 +122,32 @@ export function CommandMenu({ open, onOpenChange, onToggleTheme }: CommandMenuPr
               <>
                 <CommandSeparator />
                 <CommandGroup heading="快捷操作">
-                  <CommandItem
-                    value="切换主题 深色 浅色 theme"
-                    onSelect={() => {
-                      onToggleTheme();
-                      onOpenChange(false);
-                    }}
-                    className="gap-3 py-2.5"
-                  >
-                    <span className="flex size-8 items-center justify-center rounded-md bg-muted">
-                      <Moon className="size-4" />
-                      <Sun className="size-4" />
-                    </span>
-                    <span className="text-sm">切换深色 / 浅色主题</span>
-                  </CommandItem>
+                  {(
+                    [
+                      ["system", "跟随系统主题", Monitor],
+                      ["light", "浅色主题", Sun],
+                      ["dark", "深色主题", Moon],
+                    ] as const
+                  ).map(([value, label, Icon]) => (
+                    <CommandItem
+                      key={value}
+                      value={`主题 ${label} theme ${value}`}
+                      onSelect={() => {
+                        if (onSelectTheme) onSelectTheme(value);
+                        else onToggleTheme();
+                        onOpenChange(false);
+                      }}
+                      className="gap-3 py-2.5"
+                    >
+                      <span className="flex size-8 items-center justify-center rounded-md bg-muted">
+                        <Icon className="size-4" />
+                      </span>
+                      <span className="flex-1 text-sm">{label}</span>
+                      {themePreference === value && (
+                        <Check className="size-4 text-primary" />
+                      )}
+                    </CommandItem>
+                  ))}
                   <CommandItem
                     value="首页 全部工具 home"
                     onSelect={() => {

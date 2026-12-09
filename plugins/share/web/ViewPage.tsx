@@ -96,7 +96,15 @@ export function ViewPage({ id }: { id: string }) {
       setError('分享已删除')
       setShare(null)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : '删除失败')
+      if (err instanceof ApiError && err.status === 404) {
+        forget(id)
+        setCanDelete(false)
+        toast.success('该分享已不存在，已从本机列表移除')
+        setError('分享已删除')
+        setShare(null)
+      } else {
+        toast.error(err instanceof Error ? err.message : '删除失败')
+      }
     }
   }
 

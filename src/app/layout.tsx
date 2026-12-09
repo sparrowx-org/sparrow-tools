@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 };
 
 // 首屏前同步读取主题，避免深浅色闪烁。
-const themeScript = `(function(){try{var raw=localStorage.getItem("sparrow:theme");var t=raw?JSON.parse(raw):null;if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}var r=document.documentElement;r.classList.toggle("dark",t==="dark");r.style.colorScheme=t}catch(e){}})();`;
+const themeScript = `(function(){try{var raw=localStorage.getItem("sparrow:theme");var p=raw?JSON.parse(raw):null;if(p!=="light"&&p!=="dark"&&p!=="system"){p="system"}var t=p==="system"?(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):p;var r=document.documentElement;r.classList.toggle("dark",t==="dark");r.style.colorScheme=t}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

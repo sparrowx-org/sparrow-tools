@@ -3,9 +3,9 @@
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { api } from "../lib/api"
+import { api, ApiError } from "../lib/api"
 import { formatTime } from "../lib/format"
-import type { RecentShare } from "../lib/recent"
+import { forget, type RecentShare } from "../lib/recent"
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -19,9 +19,16 @@ export function RecentList({ items, onChanged }: { items: RecentShare[]; onChang
     setBusy(item.id)
     try {
       await api.remove(item.id, item.delete_token)
+      forget(item.id)
       toast.success('已删除')
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : '删除失败')
+      if (error instanceof ApiError && error.status === 404) {
+        // 服务端已经没有了（过期或别处删除），本机记录同步清掉。
+        forget(item.id)
+        toast.success('该分享已不存在，已从本机列表移除')
+      } else {
+        toast.error(error instanceof Error ? error.message : '删除失败')
+      }
     } finally {
       setBusy(null)
       onChanged()

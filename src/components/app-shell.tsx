@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Bird, Moon, Search, Sun } from "lucide-react";
+import { Bird, Monitor, Moon, Search, Sun } from "lucide-react";
 import { Toaster } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +23,7 @@ function isEditable(target: EventTarget | null) {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { theme, toggle } = useTheme();
+  const { theme, preference, setPreference, toggle } = useTheme();
   const [commandOpen, setCommandOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -79,12 +79,22 @@ export function AppShell({ children }: { children: ReactNode }) {
                     onClick={toggle}
                     aria-label="切换主题"
                   >
-                    {/* 首屏固定渲染同一个图标，挂载后再按实际主题切换，避免 hydration 不一致 */}
-                    {mounted && theme === "light" ? <Moon /> : <Sun />}
+                    {/* 首屏固定渲染同一个图标，挂载后再按偏好切换，避免 hydration 不一致 */}
+                    {mounted && preference === "system" ? (
+                      <Monitor />
+                    ) : mounted && theme === "light" ? (
+                      <Moon />
+                    ) : (
+                      <Sun />
+                    )}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  {theme === "dark" ? "切换到浅色" : "切换到深色"}
+                  {preference === "system"
+                    ? "跟随系统（点击切换为浅色）"
+                    : preference === "light"
+                      ? "浅色（点击切换为深色）"
+                      : "深色（点击切换为跟随系统）"}
                 </TooltipContent>
               </Tooltip>
             </div>
@@ -98,6 +108,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         open={commandOpen}
         onOpenChange={setCommandOpen}
         onToggleTheme={toggle}
+        themePreference={preference}
+        onSelectTheme={setPreference}
       />
       <Toaster theme={theme} position="top-center" richColors />
     </TooltipProvider>
