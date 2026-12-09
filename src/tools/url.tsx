@@ -116,7 +116,7 @@ function CodecPanel() {
             className="h-[calc(100dvh-260px)] min-h-[220px] resize-none"
           />
         </Field>
-        <Field label="结果" action={<CopyButton value={result} />}>
+        <Field label="结果" action={<CopyButton value={result} size="xs" />}>
           <pre
             className={cn(
               "h-[calc(100dvh-260px)] min-h-[220px] overflow-auto whitespace-pre-wrap break-all rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed",
@@ -225,7 +225,10 @@ function QueryPanel() {
         <p className="text-sm text-destructive">{parsed.error}</p>
       )}
 
-      <Field label="按 JSON 分组（同名参数合并为数组）" action={<CopyButton value={asJson} />}>
+      <Field
+        label="按 JSON 分组（同名参数合并为数组）"
+        action={<CopyButton value={asJson} size="xs" />}
+      >
         <pre className="max-h-64 overflow-auto rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px]">
           {asJson || <span className="text-muted-foreground/60">—</span>}
         </pre>

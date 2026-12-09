@@ -6,7 +6,13 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Field, Panel } from "@/components/field";
 import { usePersistentState } from "@/lib/use-persistent-state";
 
@@ -77,25 +83,30 @@ export default function QrCodeTool() {
           <Field label="尺寸">
             <Select
               value={String(size)}
-              onChange={(event) => setSize(Number(event.target.value))}
-              className="h-9 w-full"
+              onValueChange={(value) => setSize(Number(value))}
             >
-              <option value="200">200 × 200</option>
-              <option value="280">280 × 280</option>
-              <option value="360">360 × 360</option>
-              <option value="480">480 × 480</option>
+              <SelectTrigger className="h-9 w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="200">200 × 200</SelectItem>
+                <SelectItem value="280">280 × 280</SelectItem>
+                <SelectItem value="360">360 × 360</SelectItem>
+                <SelectItem value="480">480 × 480</SelectItem>
+              </SelectContent>
             </Select>
           </Field>
           <Field label="纠错级别">
-            <Select
-              value={level}
-              onChange={(event) => setLevel(event.target.value as Level)}
-              className="h-9 w-full"
-            >
-              <option value="L">L · 7%</option>
-              <option value="M">M · 15%</option>
-              <option value="Q">Q · 25%</option>
-              <option value="H">H · 30%</option>
+            <Select value={level} onValueChange={(value) => setLevel(value as Level)}>
+              <SelectTrigger className="h-9 w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="L">L · 7%</SelectItem>
+                <SelectItem value="M">M · 15%</SelectItem>
+                <SelectItem value="Q">Q · 25%</SelectItem>
+                <SelectItem value="H">H · 30%</SelectItem>
+              </SelectContent>
             </Select>
           </Field>
         </div>

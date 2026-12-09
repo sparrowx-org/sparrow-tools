@@ -104,7 +104,7 @@ export default function Base64Tool() {
             </Field>
             <Field
               label={mode === "encode" ? "Base64" : "解码结果"}
-              action={<CopyButton value={result} />}
+              action={<CopyButton value={result} size="xs" />}
             >
               <pre
                 className={cn(
@@ -193,7 +193,7 @@ function FilePanel() {
 
         <Field
           label="文件的 Base64"
-          action={<CopyButton value={fileInfo?.base64 ?? ""} />}
+          action={<CopyButton value={fileInfo?.base64 ?? ""} size="xs" />}
         >
           <pre className="max-h-[240px] min-h-[120px] overflow-auto whitespace-pre-wrap break-all rounded-lg border bg-muted/30 p-3 font-mono text-[12px] leading-relaxed">
             {fileInfo?.base64 || (

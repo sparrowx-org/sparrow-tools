@@ -1,5 +1,4 @@
 import { Home } from "@/components/home";
-import { HomeHero } from "@/components/home-hero";
 import { builtinTools } from "@/lib/tools-meta";
 import { pluginManifests } from "@/plugins/manifests.generated";
 
@@ -7,7 +6,6 @@ export default function HomePage() {
   const toolCount = builtinTools.length + pluginManifests.filter((plugin) => plugin.tool).length;
   return (
     <div className="h-full overflow-y-auto">
-      <HomeHero />
       <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8">
         <Home />
       </main>

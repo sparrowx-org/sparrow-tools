@@ -20,9 +20,12 @@ export function Field({
 }) {
   return (
     <div className={cn("space-y-2", fill && "flex min-h-0 flex-col [&>*]:min-h-0", className)}>
-      <div className="flex min-h-5 shrink-0 items-center justify-between gap-3">
+      {/* 标题行固定高度，保证同一行内多个面板的内容顶部对齐。 */}
+      <div className="flex h-8 shrink-0 items-center justify-between gap-3">
         <Label className="text-xs">{label}</Label>
-        {action ?? (hint ? <span className="text-[11px] text-muted-foreground/80">{hint}</span> : null)}
+        <div className="flex h-8 items-center gap-1.5">
+          {action ?? (hint ? <span className="text-[11px] text-muted-foreground/80">{hint}</span> : null)}
+        </div>
       </div>
       {children}
     </div>

@@ -10,7 +10,7 @@ interface CopyButtonProps {
   value: string;
   className?: string;
   label?: string;
-  size?: "sm" | "icon-sm";
+  size?: "sm" | "icon-sm" | "xs";
 }
 
 export function CopyButton({
@@ -53,7 +53,7 @@ export function CopyButton({
           ) : (
             <Copy />
           )}
-          {size === "sm" && (copied ? "已复制" : label)}
+          {size !== "icon-sm" && (copied ? "已复制" : label)}
         </Button>
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>

@@ -62,10 +62,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => setCommandOpen(true)}
-                className="group flex h-9 items-center gap-2 rounded-lg border border-border/80 bg-card/60 px-3 text-sm text-muted-foreground shadow-xs transition-colors hover:border-primary/40 hover:text-foreground"
+                className="group flex h-9 w-56 items-center gap-2 rounded-lg border border-border/80 bg-card/60 px-3 text-sm text-muted-foreground shadow-xs transition-colors hover:border-primary/40 hover:text-foreground"
               >
                 <Search className="size-4" />
-                <span className="hidden sm:inline">搜索工具</span>
+                <span className="flex-1 text-left">搜索工具</span>
                 <kbd className="ml-2 hidden items-center gap-0.5 rounded border border-border/80 bg-muted px-1.5 py-0.5 font-sans text-[10px] text-muted-foreground sm:flex">
                   <span className="text-[11px]">⌘</span>K
                 </kbd>

@@ -180,12 +180,22 @@ export default function JwtTool() {
           )}
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <Field label="Header" action={<CopyButton value={JSON.stringify(decoded.header, null, 2)} />}>
+            <Field
+              label="Header"
+              action={
+                <CopyButton value={JSON.stringify(decoded.header, null, 2)} size="xs" />
+              }
+            >
               <pre className="h-64 overflow-auto rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed">
                 {JSON.stringify(decoded.header, null, 2)}
               </pre>
             </Field>
-            <Field label="Payload" action={<CopyButton value={JSON.stringify(decoded.payload, null, 2)} />}>
+            <Field
+              label="Payload"
+              action={
+                <CopyButton value={JSON.stringify(decoded.payload, null, 2)} size="xs" />
+              }
+            >
               <pre className="h-64 overflow-auto rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed">
                 {JSON.stringify(decoded.payload, null, 2)}
               </pre>
@@ -193,7 +203,10 @@ export default function JwtTool() {
           </div>
 
           {decoded.signature && (
-            <Field label="Signature（未验证）" action={<CopyButton value={decoded.signature} />}>
+            <Field
+              label="Signature（未验证）"
+              action={<CopyButton value={decoded.signature} size="xs" />}
+            >
               <pre className="overflow-auto rounded-lg border bg-muted/20 p-3 font-mono text-[12px] break-all">
                 {decoded.signature}
               </pre>

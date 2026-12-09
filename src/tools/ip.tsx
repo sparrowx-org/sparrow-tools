@@ -356,7 +356,12 @@ export default function IpTool() {
           )}
 
           {primary && (
-            <Field label="可直接使用" action={<CopyButton value={primaryValue} label="复制 IP:端口" />}>
+            <Field
+              label="可直接使用"
+              action={
+                <CopyButton value={primaryValue} label="复制 IP:端口" size="xs" />
+              }
+            >
               <div className="flex h-10 items-center rounded-lg border bg-muted/30 px-3 font-mono text-[13px]">
                 {primaryValue}
               </div>

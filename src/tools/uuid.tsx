@@ -4,7 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { CopyButton } from "@/components/copy-button";
 import { Field, Panel, Toolbar } from "@/components/field";
@@ -127,14 +133,18 @@ export default function UuidTool() {
               <Field label="字符集">
                 <Select
                   value={charset}
-                  onChange={(event) => setCharset(event.target.value as CharsetKey)}
-                  className="h-9 w-full"
+                  onValueChange={(value) => setCharset(value as CharsetKey)}
                 >
-                  <option value="alphanumeric">字母 + 数字</option>
-                  <option value="lowercase">小写 + 数字</option>
-                  <option value="uppercase">大写 + 数字</option>
-                  <option value="digits">仅数字</option>
-                  <option value="hex">十六进制</option>
+                  <SelectTrigger className="h-9 w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="alphanumeric">字母 + 数字</SelectItem>
+                    <SelectItem value="lowercase">小写 + 数字</SelectItem>
+                    <SelectItem value="uppercase">大写 + 数字</SelectItem>
+                    <SelectItem value="digits">仅数字</SelectItem>
+                    <SelectItem value="hex">十六进制</SelectItem>
+                  </SelectContent>
                 </Select>
               </Field>
             </>
@@ -142,11 +152,15 @@ export default function UuidTool() {
             <Field label="格式">
               <Select
                 value={hyphens ? "hyphen" : "plain"}
-                onChange={(event) => setHyphens(event.target.value === "hyphen")}
-                className="h-9 w-full"
+                onValueChange={(value) => setHyphens(value === "hyphen")}
               >
-                <option value="hyphen">带连字符</option>
-                <option value="plain">无连字符</option>
+                <SelectTrigger className="h-9 w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="hyphen">带连字符</SelectItem>
+                  <SelectItem value="plain">无连字符</SelectItem>
+                </SelectContent>
               </Select>
             </Field>
           )}

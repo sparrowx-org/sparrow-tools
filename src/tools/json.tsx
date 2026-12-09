@@ -24,7 +24,13 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { CopyButton } from "@/components/copy-button";
 import { JsonEditor } from "@/components/json-editor";
@@ -460,14 +466,18 @@ function ArrayPicker({
       <span className="text-xs text-muted-foreground">数据源</span>
       <Select
         value={String(index)}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="h-8"
+        onValueChange={(value) => onChange(Number(value))}
       >
-        {sources.map((source, sourceIndex) => (
-          <option key={source.label} value={sourceIndex}>
-            {source.label} ({source.value.length})
-          </option>
-        ))}
+        <SelectTrigger className="h-8 w-auto min-w-[10rem]">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {sources.map((source, sourceIndex) => (
+            <SelectItem key={source.label} value={String(sourceIndex)}>
+              {source.label} ({source.value.length})
+            </SelectItem>
+          ))}
+        </SelectContent>
       </Select>
     </div>
   );
