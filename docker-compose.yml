@@ -2,6 +2,10 @@ services:
   sparrow-tools:
     build:
       context: .
+      args:
+        # 网络受限时加速构建；留空则用官方源。
+        APT_MIRROR: ${APT_MIRROR:-}
+        NPM_REGISTRY: ${NPM_REGISTRY:-}
     image: sparrow-tools:latest
     container_name: sparrow-tools
     restart: unless-stopped
@@ -24,7 +28,13 @@ services:
     volumes:
       - sparrow-data:/data
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8080/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
       interval: 30s
       timeout: 3s
       retries: 3
