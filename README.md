@@ -67,6 +67,7 @@ plugins/share/
   server/              # Next Route Handlers（可选）
   server/routes/**     # 自动挂到 /api/p/share/**
   server/root/**       # 声明为 rootRoutes 的短链，例如 /raw/[id]
+  server/mcp.ts        # 聚合到 /api/mcp 的 MCP 工具
 ```
 
 `plugin.json` 示例：
@@ -90,6 +91,7 @@ plugins/share/
     "rootRoutes": [{ "path": "raw/[id]", "source": "server/root/raw/[id]/route.ts" }],
     "init": "server/init.ts"
   },
+  "mcp": { "entry": "server/mcp.ts" },
   "pages": [{ "path": "s/[id]", "source": "web/ViewPage.tsx" }]
 }
 ```
@@ -98,6 +100,8 @@ codegen 会生成（已在 `.gitignore` 中，构建前自动重建）：
 
 - `src/plugins/manifests.generated.ts`：纯数据清单
 - `src/plugins/registry.generated.ts`：`next/dynamic` 懒加载的前端工具注册表
+- `src/plugins/mcp.generated.ts`：服务端 MCP 插件注册表
+- `src/app/api/mcp/route.ts`：宿主聚合 MCP 入口
 - `src/app/api/p/<id>/**/route.ts`：服务端路由 re-export
 - `src/app/<path>/page.tsx`：插件声明的页面（如 `/s/[id]`）
 - `src/plugins/init.generated.ts` + `src/instrumentation.ts`：服务端启动钩子
@@ -117,6 +121,7 @@ codegen 会生成（已在 `.gitignore` 中，构建前自动重建）：
 - 图片 / 音视频 / PDF 内联预览（服务端支持 Range）
 - 过期时间（默认 1 天）、访问密码、自定义别名、创建时返回删除令牌
 - 内容按 sha256 去重落盘，元数据存 SQLite；过期内容由后台任务清理
+- 通过 MCP 暴露 `share_create_text` / `share_create_file`，Agent 可直接创建分享
 
 接口（`BASE_URL` 默认取请求 Host）：
 
@@ -137,6 +142,17 @@ curl -X POST localhost:8080/api/p/share/shares \
   -d '{"content":"package main","kind":"code","lang":"go","ttl":3600}'
 ```
 
+### MCP
+
+所有服务端插件聚合在一个 Streamable HTTP MCP 入口：`/api/mcp`。请求需携带 `Authorization: Bearer <MCP_AUTH_TOKEN>`；未设置 `MCP_AUTH_TOKEN` 时入口返回 `503`。
+
+- `share_create_text`：传入 `content`、可选的 `title` / `kind` / `lang` / `ttl` / `password` / `alias`
+- `share_create_file`：传入 `filename`、`contentBase64`（文件内容做 Base64 编码）及相同的可选参数
+- 两个工具都返回分享短链、原始 / 预览 / 下载地址以及删除令牌
+- MCP 创建分享走 `MCP_AUTH_TOKEN`，不要求额外传 `UPLOAD_TOKEN`
+
+在各 Agent 中按客户端自己的 HTTP MCP 配置方式填写地址和 Authorization 请求头即可。文件经 Base64 传输，单次请求体受 `MCP_MAX_REQUEST_BYTES` 限制。
+
 ## 环境变量
 
 | 变量 | 默认 | 说明 |
@@ -145,6 +161,8 @@ curl -X POST localhost:8080/api/p/share/shares \
 | `DATA_DIR` | `data` | SQLite、blob 与密钥目录 |
 | `BASE_URL` | 空 | 生成短链用的对外地址，留空取请求 Host |
 | `UPLOAD_TOKEN` | 空 | 非空时创建分享必须带 `X-Upload-Token` |
+| `MCP_AUTH_TOKEN` | 空 | `/api/mcp` 的 Bearer Token；留空时 MCP 入口禁用 |
+| `MCP_MAX_REQUEST_BYTES` | `78643200` | MCP 单次请求体上限（默认 75 MiB） |
 | `MAX_UPLOAD_BYTES` | `52428800` | 单个内容上限 |
 | `DEFAULT_TTL_SECONDS` | `86400` | 默认有效期，`0` 表示永不过期 |
 | `MAX_TTL_DAYS` | `365` | 客户端可指定的最长有效期 |
@@ -159,6 +177,7 @@ src/
   app/                 Next App Router：首页、工具页、API、插件页面
   components/          通用组件、shadcn 风格 UI、JSON 编辑器
   lib/                 工具元数据、注册表、主题、存储
+  mcp/                 宿主 MCP 协议适配与插件契约
   tools/               内置客户端工具（懒加载）
   plugins/             codegen 生成的注册表 / 清单 / 启动钩子
 plugins/

@@ -5,6 +5,7 @@ Sparrow Tools 的插件是**编译进宿主**的模块，由宿主统一部署�
 - 一个工具入口（首页卡片、`⌘K` 搜索）
 - 若干前端页面（例如分享短链页）
 - 若干服务端 Route Handler（API、内容下载等）
+- 若干 MCP 工具（通过宿主统一的 `/api/mcp` 暴露）
 - 一个服务端启动钩子（定时清理等）
 
 ## 宿主模型
@@ -28,6 +29,7 @@ plugins/<id>/
     routes/**/route.ts # 可选：挂到 /api/p/<id>/**
     root/**/route.ts   # 可选：声明为 rootRoutes 的根路径（如短链）
     init.ts            # 可选：导出 register()，服务端启动时调用
+    mcp.ts             # 可选：导出 tools，接入宿主聚合 MCP 入口
 ```
 
 目录名必须等于 `id`，只能使用小写字母、数字和连字符，例如 `share`、`image-optimizer`。
@@ -57,6 +59,7 @@ plugins/<id>/
     "rootRoutes": [{ "path": "raw/[id]", "source": "server/root/raw/[id]/route.ts" }],
     "init": "server/init.ts"
   },
+  "mcp": { "entry": "server/mcp.ts" },
   "pages": [{ "path": "s/[id]", "source": "web/ViewPage.tsx" }]
 }
 ```
@@ -91,6 +94,16 @@ plugins/<id>/
 | `rootRoutes` | 否 | 额外挂到站点根路径的路由，每项 `{ path, source }` |
 | `init` | 否 | 启动钩子模块，需导出 `register()`（可 async）；由 `src/instrumentation.ts` 调用 |
 
+### `mcp`
+
+| 字段 | 必填 | 说明 |
+| --- | --- | --- |
+| `entry` | 是 | MCP 入口模块，需导出 `tools: PluginMcpTool[]`；仅支持 `runtime: "server"` |
+
+插件内的工具名只写局部名（如 `create_text`），宿主统一加上插件前缀，最终暴露为 `share_create_text`。工具实现从 `@/mcp/types` 引入类型，参数采用 JSON Schema，返回普通对象即可。
+
+所有插件共享宿主聚合入口 `/api/mcp`，使用 `Authorization: Bearer <MCP_AUTH_TOKEN>` 鉴权；未配置 `MCP_AUTH_TOKEN` 时入口禁用。
+
 ### `pages`
 
 数组，每项 `{ path, source }`：`source` 是 `default export` 的页面组件，生成的 App Router 页面路径为 `path`。
@@ -102,6 +115,7 @@ plugins/<id>/
 | `server.routes` 下的 `store/route.ts` | `/api/p/<id>/store`，文件 `src/app/api/p/<id>/store/route.ts` |
 | `rootRoutes: { path: "raw/[id]", ... }` | `/raw/[id]`，文件 `src/app/raw/[id]/route.ts` |
 | `pages: { path: "s/[id]", ... }` | `/s/[id]`，文件 `src/app/s/[id]/page.tsx` |
+| 插件声明 `mcp.entry` | 聚合到 `/api/mcp`，工具名自动加 `<id>_` 前缀 |
 
 约束与校验（不满足会**构建失败**）：
 
@@ -131,6 +145,8 @@ const BASE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/p/share`;
 - 访问密码、令牌等敏感数据不要明文落库；参考 `plugins/share/server/auth.ts`。
 - 插件自身的环境变量请加插件前缀，例如 `SHARE_MAX_UPLOAD_BYTES`，避免和宿主冲突。
 - 长耗时任务放到 `init.ts` 的后台定时器里，不要阻塞请求。
+- MCP 工具预期内的业务错误请抛出 `McpToolError`，宿主会作为工具错误返回；其他异常会被隐藏并记录服务端日志。
+- MCP 文件内容需由 Agent 编码后随工具参数传入；服务端不能读取 Agent 本机的文件路径。
 
 ## 打包产物与调试
 
@@ -142,8 +158,10 @@ const BASE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/p/share`;
 src/plugins/manifests.generated.ts
 src/plugins/registry.generated.ts
 src/plugins/init.generated.ts
+src/plugins/mcp.generated.ts
 src/plugins/.generated.json
 src/instrumentation.ts
+src/app/api/mcp/route.ts
 src/app/api/p/<id>/**
 src/app/<root path>/**
 ```
@@ -151,7 +169,7 @@ src/app/<root path>/**
 调试建议：
 
 - 纯前端逻辑直接在 `/tool/<id>` 调试。
-- 服务端接口用 `curl` 打 `/api/p/<id>/...`；宿主模式还提供 `/api/health` 和 `/api/plugins`。
+- 服务端接口用 `curl` 打 `/api/p/<id>/...`；宿主模式还提供 `/api/health`、`/api/plugins` 和 `/api/mcp`。
 - 静态模式验证：`pnpm build:static`，确认首页不再出现 `runtime: "server"` 的插件、`out/` 里没有对应路由。
 
 ## 新增插件清单
@@ -159,9 +177,10 @@ src/app/<root path>/**
 1. 建目录 `plugins/<id>/`，写 `plugin.json`。
 2. 写 `web/index.tsx`（工具入口）和需要的页面。
 3. 写 `server/routes/**/route.ts`；需要启动任务就加 `server/init.ts`。
-4. 跑 `pnpm dev` 或 `pnpm typecheck`，确认 codegen 无路径/图标/入口报错。
-5. 在 README 的工具清单里补一行（可选）。
+4. 需要给 Agent 使用就写 `server/mcp.ts`，并在 manifest 的 `mcp.entry` 中声明。
+5. 跑 `pnpm dev` 或 `pnpm typecheck`，确认 codegen 无路径/图标/入口报错。
+6. 在 README 的工具清单里补一行（可选）。
 
 ## 参考实现
 
-- `plugins/share/`：完整的服务端插件示例（SQLite、内容去重、密码、短链、定时清理）。
+- `plugins/share/`：完整的服务端插件示例（SQLite、内容去重、密码、短链、定时清理、MCP 工具）。

@@ -21,6 +21,7 @@ data/
 src/plugins/manifests.generated.ts
 src/plugins/registry.generated.ts
 src/plugins/init.generated.ts
+src/plugins/mcp.generated.ts
 src/plugins/.generated.json
 src/instrumentation.ts
 src/app/api/

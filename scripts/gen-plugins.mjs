@@ -1,7 +1,9 @@
 // 扫描 plugins/*/plugin.json，生成：
 //   src/plugins/manifests.generated.ts   纯数据（服务端 / 客户端都能读）
 //   src/plugins/registry.generated.ts    客户端工具注册表（next/dynamic 懒加载）
+//   src/plugins/mcp.generated.ts         服务端 MCP 插件入口
 //   src/app/api/plugins/route.ts         插件清单接口
+//   src/app/api/mcp/route.ts             宿主聚合 MCP 入口
 //   src/app/api/p/<id>/**/route.ts       插件服务端路由（re-export）
 //   src/app/<path>/page.tsx              插件声明的页面路由
 // SPARROW_STATIC=1 时跳过所有需要服务端的插件与路由。
@@ -143,7 +145,7 @@ async function main() {
 
   // 1) 纯数据清单
   const manifestData = active.map(({ manifest }) => {
-    const { tool, server, pages, ...rest } = manifest;
+    const { tool, server, mcp, pages, ...rest } = manifest;
     return {
       ...rest,
       ...(tool ? { tool } : {}),
@@ -201,6 +203,8 @@ async function main() {
     `${BANNER}"use client";\n\nimport dynamic from "next/dynamic";\n${iconImport}import type { PluginTool } from "@/plugins/types";\n\nexport const pluginTools: PluginTool[] = ${entryLines ? `[\n${entryLines}\n]` : "[]"};\n`,
   );
 
+  const mcpEntries = [];
+
   // 3) 服务端路由与页面（仅非静态模式）
   if (!isStatic) {
     const initModules = [];
@@ -220,6 +224,18 @@ async function main() {
         if (!existsSync(file)) fail(`插件 ${manifest.id} 的 server.init 不存在：${server.init}`);
         initModules.push(
           `    import("${modulePath(`${manifest.id}/${server.init}`)}").then((mod) => mod.register?.()),`,
+        );
+      }
+      if (manifest.mcp) {
+        if (manifest.runtime !== "server") {
+          fail(`插件 ${manifest.id} 的 mcp 仅支持 runtime "server"`);
+        }
+        const file = assertInside(dir, manifest.mcp.entry, `插件 ${manifest.id} 的 mcp.entry`);
+        if (!existsSync(file)) fail(`插件 ${manifest.id} 的 mcp.entry 不存在：${manifest.mcp.entry}`);
+        mcpEntries.push(
+          `  { plugin: ${JSON.stringify(manifest.id)}, load: () => import("${modulePath(
+            `${manifest.id}/${manifest.mcp.entry}`,
+          )}") },`,
         );
       }
       if (server?.routes) {
@@ -264,10 +280,19 @@ async function main() {
         .join("\n")}\n  ]);\n}\n`,
     );
     emit(
+      "src/app/api/mcp/route.ts",
+      `${BANNER}export { POST } from "@/mcp/route";\n\nexport const runtime = "nodejs";\n\nexport const dynamic = "force-dynamic";\n`,
+    );
+    emit(
       "src/instrumentation.ts",
       `${BANNER}export async function register(): Promise<void> {\n  if (process.env.NEXT_RUNTIME !== "nodejs") return;\n  const { initPlugins } = await import("@/plugins/init.generated");\n  await initPlugins();\n}\n`,
     );
   }
+
+  emit(
+    "src/plugins/mcp.generated.ts",
+    `${BANNER}import type { PluginMcpEntry } from "@/mcp/types";\n\nexport const pluginMcpEntries: PluginMcpEntry[] = ${mcpEntries.length ? `[\n${mcpEntries.join("\n")}\n]` : "[]"};\n`,
+  );
 
   // 4) 写盘，并清理上一次生成但这次不存在的文件
   let previous = [];

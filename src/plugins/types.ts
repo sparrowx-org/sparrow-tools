@@ -37,6 +37,11 @@ export interface PluginServerManifest {
   init?: string;
 }
 
+export interface PluginMcpManifest {
+  /** 相对插件目录的 MCP 入口，需导出 `tools` 数组。 */
+  entry: string;
+}
+
 export interface PluginPageRef {
   /** App Router 页面路径，例如 `s/[id]`。 */
   path: string;
@@ -56,6 +61,7 @@ export interface PluginManifest {
   runtime: ToolRuntime;
   tool?: PluginToolManifest;
   server?: PluginServerManifest;
+  mcp?: PluginMcpManifest;
   pages?: PluginPageRef[];
 }
 

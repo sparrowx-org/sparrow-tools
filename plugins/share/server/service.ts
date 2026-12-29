@@ -122,7 +122,7 @@ function requireShare(id: string, config: ShareConfig) {
 
 // ------------------------------------------------------------------ create
 
-interface CreateInput {
+export interface ShareCreateInput {
   content: string;
   kind: string;
   title: string;
@@ -134,16 +134,20 @@ interface CreateInput {
   file: File | null;
 }
 
+export interface CreateShareOptions {
+  skipUploadAuth?: boolean;
+}
+
 function authorizedUploader(request: Request, config: ShareConfig): boolean {
   if (!config.uploadToken) return true;
   const token = request.headers.get("x-upload-token") || new URL(request.url).searchParams.get("token") || "";
   return tokenEqual(hashToken(token), hashToken(config.uploadToken));
 }
 
-async function parseCreate(request: Request): Promise<CreateInput> {
+async function parseCreate(request: Request): Promise<ShareCreateInput> {
   const contentType = request.headers.get("content-type") ?? "";
   const mediaType = contentType.split(";")[0].trim().toLowerCase();
-  const input: CreateInput = {
+  const input: ShareCreateInput = {
     content: "",
     kind: "",
     title: "",
@@ -221,11 +225,15 @@ function defaultTitle(filename: string, head: Buffer): string {
   return "未命名分享";
 }
 
-export async function createShare(request: Request): Promise<ShareView> {
+async function createConfig(request: Request, options: CreateShareOptions): Promise<ShareConfig> {
   const config = await getConfig();
-  if (!authorizedUploader(request, config)) throw new ShareError(401, "需要上传令牌");
+  if (!options.skipUploadAuth && !authorizedUploader(request, config)) {
+    throw new ShareError(401, "需要上传令牌");
+  }
+  return config;
+}
 
-  const input = await parseCreate(request);
+async function saveShare(request: Request, config: ShareConfig, input: ShareCreateInput): Promise<ShareView> {
   const filename = sanitizeFilename(input.filename);
   if (input.alias && !validAlias(input.alias)) {
     throw new ShareError(400, "别名只能包含字母、数字、下划线和连字符，长度 3-32");
@@ -284,6 +292,21 @@ export async function createShare(request: Request): Promise<ShareView> {
     }
   }
   throw new ShareError(500, "无法分配唯一短链，请重试");
+}
+
+export async function createShareFromInput(
+  request: Request,
+  input: ShareCreateInput,
+  options: CreateShareOptions = {},
+): Promise<ShareView> {
+  const config = await createConfig(request, options);
+  return saveShare(request, config, input);
+}
+
+export async function createShare(request: Request, options: CreateShareOptions = {}): Promise<ShareView> {
+  const config = await createConfig(request, options);
+  const input = await parseCreate(request);
+  return saveShare(request, config, input);
 }
 
 // -------------------------------------------------------------------- read
