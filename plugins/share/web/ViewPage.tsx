@@ -26,9 +26,11 @@ import { PasswordGate } from "./components/PasswordGate"
 import { QrPanel } from "./components/QrPanel"
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { Tabs } from '@/components/ui/tabs'
+import { Toolbar } from '@/components/field'
 import { ThinkingOrb } from '@/components/leibox/thinking-orb/ThinkingOrb'
+import { cn } from '@/lib/utils'
 
 const LOADING_ORB_OPTIONS = {
   state: 'searching' as const,
@@ -166,55 +168,64 @@ export function ViewPage({ id }: { id: string }) {
         </div>
       </div>
 
-      <Card>
-        <CardContent className="flex flex-wrap items-center gap-2 p-3">
-          <Button size="sm" onClick={() => copy(share.url, '短链')}>
-            {copied ? <Check /> : <Copy />}
-            复制短链
+      <Toolbar className="rounded-lg border border-border/60 bg-default/30 px-2.5 py-2">
+        <Button size="sm" onClick={() => copy(share.url, '短链')}>
+          {copied ? <Check /> : <Copy />}
+          复制短链
+        </Button>
+        {textual && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="text-muted-foreground"
+            onClick={() => copy(text ?? '', '内容')}
+          >
+            <Copy />
+            复制内容
           </Button>
-          {textual && (
-            <Button size="sm" variant="outline" onClick={() => copy(text ?? '', '内容')}>
-              <Copy />
-              复制内容
-            </Button>
-          )}
-          <Button size="sm" variant="outline" asChild>
-            <a href={share.download_url} download>
-              <Download />
-              下载
-            </a>
+        )}
+        <Button size="sm" variant="ghost" className="text-muted-foreground" asChild>
+          <a href={share.download_url} download>
+            <Download />
+            下载
+          </a>
+        </Button>
+        <Button size="sm" variant="ghost" className="text-muted-foreground" asChild>
+          <a href={share.raw_url} target="_blank" rel="noreferrer">
+            <ExternalLink />
+            原始内容
+          </a>
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-pressed={showQr}
+          className={cn("text-muted-foreground", showQr && "bg-default text-foreground")}
+          onClick={() => setShowQr((value) => !value)}
+        >
+          <QrCode />
+          二维码
+        </Button>
+        {canDelete && (
+          <Button size="sm" variant="ghost" className="text-destructive" onClick={remove}>
+            <Trash2 />
+            删除
           </Button>
-          <Button size="sm" variant="outline" asChild>
-            <a href={share.raw_url} target="_blank" rel="noreferrer">
-              <ExternalLink />
-              原始内容
-            </a>
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => setShowQr((value) => !value)}>
-            <QrCode />
-            二维码
-          </Button>
-          {canDelete && (
-            <Button size="sm" variant="ghost" className="text-destructive" onClick={remove}>
-              <Trash2 />
-              删除
-            </Button>
-          )}
-          {showSourceToggle && (
-            <Tabs
-              aria-label="查看模式"
-              className="ml-auto"
-              size="sm"
-              value={mode}
-              onValueChange={(value) => setMode(value as 'preview' | 'source')}
-              options={[
-                { value: 'preview', label: '预览', icon: <Eye /> },
-                { value: 'source', label: '源码', icon: <FileCode /> },
-              ]}
-            />
-          )}
-        </CardContent>
-      </Card>
+        )}
+        {showSourceToggle && (
+          <Tabs
+            aria-label="查看模式"
+            className="ml-auto"
+            size="sm"
+            value={mode}
+            onValueChange={(value) => setMode(value as 'preview' | 'source')}
+            options={[
+              { value: 'preview', label: '预览', icon: <Eye /> },
+              { value: 'source', label: '源码', icon: <FileCode /> },
+            ]}
+          />
+        )}
+      </Toolbar>
 
       {showQr && (
         <div className="flex justify-center">
