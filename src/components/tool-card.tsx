@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import type { Tool } from "@/lib/tools";
 import { cn } from "@/lib/utils";
 
@@ -13,15 +14,10 @@ export function ToolCard({ tool, index = 0 }: { tool: Tool; index?: number }) {
       className="group block h-full animate-in-up"
       style={{ animationDelay: `${Math.min(index, 12) * 25}ms` }}
     >
-      <article className="relative flex h-full min-h-[170px] flex-col overflow-hidden rounded-2xl border border-border/75 bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-xl hover:shadow-primary/6">
-        <div
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute -right-12 -top-12 size-36 rounded-full bg-gradient-to-br opacity-0 blur-3xl transition-opacity duration-300 group-hover:opacity-20",
-            tool.accent,
-          )}
-        />
-
+      <Card
+        role="article"
+        className="relative flex h-full min-h-[170px] flex-col rounded-[22px] p-4 transition-transform duration-300 group-hover:-translate-y-0.5"
+      >
         <div className="relative flex items-start justify-between gap-3">
           <div
             className={cn(
@@ -32,7 +28,7 @@ export function ToolCard({ tool, index = 0 }: { tool: Tool; index?: number }) {
             <Icon className="size-[18px]" />
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="rounded-full bg-muted/80 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+            <span className="rounded-full bg-default/80 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
               {tool.category}
             </span>
             <span
@@ -67,13 +63,13 @@ export function ToolCard({ tool, index = 0 }: { tool: Tool; index?: number }) {
           {tool.keywords.slice(0, 3).map((keyword) => (
             <span
               key={keyword}
-              className="rounded-md bg-muted/55 px-1.5 py-0.5 text-[10px] text-muted-foreground/80"
+              className="rounded-md bg-default/55 px-1.5 py-0.5 text-[10px] text-muted-foreground/80"
             >
               {keyword}
             </span>
           ))}
         </div>
-      </article>
+      </Card>
     </Link>
   );
 }

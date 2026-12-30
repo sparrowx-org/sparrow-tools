@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { Tooltip } from "@heroui/react";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 interface CopyButtonProps {
@@ -38,25 +38,23 @@ export function CopyButton({
   }
 
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size={size}
-          onClick={copy}
-          disabled={!value}
-          className={cn("text-muted-foreground", className)}
-        >
-          {copied ? (
-            <Check className="text-emerald-500" />
-          ) : (
-            <Copy />
-          )}
-          {size !== "icon-sm" && (copied ? "已复制" : label)}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
+    <Tooltip delay={0}>
+      <Button
+        type="button"
+        variant="ghost"
+        size={size}
+        onClick={copy}
+        disabled={!value}
+        className={cn("text-muted-foreground", className)}
+      >
+        {copied ? (
+          <Check className="text-emerald-500" />
+        ) : (
+          <Copy />
+        )}
+        {size !== "icon-sm" && (copied ? "已复制" : label)}
+      </Button>
+      <Tooltip.Content>{label}</Tooltip.Content>
     </Tooltip>
   );
 }

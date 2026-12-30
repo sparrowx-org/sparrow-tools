@@ -312,7 +312,7 @@ function ToggleButton({
         "flex size-5 shrink-0 items-center justify-center rounded transition-colors [&_svg]:size-3.5",
         active
           ? "bg-primary/15 text-primary ring-1 ring-primary/30"
-          : "text-muted-foreground/70 hover:bg-accent hover:text-foreground",
+          : "text-muted-foreground/70 hover:bg-accent-soft hover:text-foreground",
       )}
     >
       {children}

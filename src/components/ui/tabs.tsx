@@ -1,47 +1,62 @@
+"use client";
+
 import * as React from "react";
-import * as TabsPrimitive from "@radix-ui/react-tabs";
+import { Tabs as HeroTabs } from "@heroui/react";
 import { cn } from "@/lib/utils";
 
-export const Tabs = TabsPrimitive.Root;
+export interface TabOption<T extends string = string> {
+  value: T;
+  label: React.ReactNode;
+  icon?: React.ReactNode;
+  "aria-label"?: string;
+}
 
-export const TabsList = React.forwardRef<
-  React.ComponentRef<typeof TabsPrimitive.List>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.List
-    ref={ref}
-    className={cn(
-      "inline-flex flex-wrap items-center gap-1 rounded-xl bg-muted/70 p-1 text-muted-foreground",
-      className,
-    )}
-    {...props}
-  />
-));
-TabsList.displayName = "TabsList";
+export interface TabsProps<T extends string = string> {
+  options: readonly TabOption<T>[];
+  value: T | null;
+  onValueChange: (value: T) => void;
+  "aria-label": string;
+  orientation?: "horizontal" | "vertical";
+  size?: "sm" | "md" | "lg";
+  variant?: "primary" | "secondary";
+  className?: string;
+}
 
-export const TabsTrigger = React.forwardRef<
-  React.ComponentRef<typeof TabsPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.Trigger
-    ref={ref}
-    className={cn(
-      "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm",
-      className,
-    )}
-    {...props}
-  />
-));
-TabsTrigger.displayName = "TabsTrigger";
-
-export const TabsContent = React.forwardRef<
-  React.ComponentRef<typeof TabsPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.Content
-    ref={ref}
-    className={cn("mt-4 outline-none", className)}
-    {...props}
-  />
-));
-TabsContent.displayName = "TabsContent";
+export function Tabs<T extends string = string>({
+  options,
+  value,
+  onValueChange,
+  "aria-label": ariaLabel,
+  orientation = "horizontal",
+  variant = "secondary",
+  className,
+}: TabsProps<T>) {
+  return (
+    <HeroTabs
+      className={cn("w-fit shrink-0 whitespace-nowrap", className)}
+      selectedKey={value ?? undefined}
+      onSelectionChange={(key) => {
+        if (key != null) onValueChange(String(key) as T);
+      }}
+      orientation={orientation}
+      variant={variant}
+    >
+      <HeroTabs.ListContainer>
+        <HeroTabs.List aria-label={ariaLabel}>
+          {options.map((option) => (
+            <HeroTabs.Tab
+              key={option.value}
+              id={option.value}
+              aria-label={option["aria-label"]}
+              className="whitespace-nowrap"
+            >
+              {option.icon}
+              {option.label}
+              <HeroTabs.Indicator />
+            </HeroTabs.Tab>
+          ))}
+        </HeroTabs.List>
+      </HeroTabs.ListContainer>
+    </HeroTabs>
+  );
+}

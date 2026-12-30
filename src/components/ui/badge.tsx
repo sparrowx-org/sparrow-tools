@@ -1,34 +1,51 @@
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import { Chip as HeroChip } from "@heroui/react";
 import { cn } from "@/lib/utils";
 
-const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-4 transition-colors",
-  {
-    variants: {
-      variant: {
-        default: "border-transparent bg-primary/12 text-primary",
-        secondary:
-          "border-transparent bg-secondary text-secondary-foreground",
-        outline: "border-border text-muted-foreground",
-        success:
-          "border-transparent bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
-        warning:
-          "border-transparent bg-amber-500/12 text-amber-600 dark:text-amber-400",
-        destructive:
-          "border-transparent bg-destructive/12 text-destructive",
-      },
-    },
-    defaultVariants: { variant: "default" },
-  },
-);
+type BadgeVariant =
+  | "default"
+  | "secondary"
+  | "outline"
+  | "success"
+  | "warning"
+  | "destructive";
 
 export interface BadgeProps
-  extends React.HTMLAttributes<HTMLSpanElement>,
-    VariantProps<typeof badgeVariants> {}
+  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "color"> {
+  variant?: BadgeVariant;
+}
 
-export function Badge({ className, variant, ...props }: BadgeProps) {
+const looks: Record<
+  BadgeVariant,
+  {
+    color: "accent" | "default" | "success" | "warning" | "danger";
+    variant: "primary" | "secondary" | "tertiary" | "soft";
+  }
+> = {
+  default: { color: "accent", variant: "soft" },
+  secondary: { color: "default", variant: "secondary" },
+  outline: { color: "default", variant: "tertiary" },
+  success: { color: "success", variant: "soft" },
+  warning: { color: "warning", variant: "soft" },
+  destructive: { color: "danger", variant: "soft" },
+};
+
+export function Badge({
+  className,
+  variant = "default",
+  children,
+  ...props
+}: BadgeProps) {
   return (
-    <span className={cn(badgeVariants({ variant }), className)} {...props} />
+    <HeroChip
+      size="sm"
+      {...looks[variant]}
+      className={cn("h-5 px-2 text-[11px]", className)}
+      {...props}
+    >
+      <HeroChip.Label className="inline-flex items-center gap-1">
+        {children}
+      </HeroChip.Label>
+    </HeroChip>
   );
 }

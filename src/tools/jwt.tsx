@@ -156,7 +156,7 @@ export default function JwtTool() {
                   return (
                     <div
                       key={key}
-                      className="flex items-start justify-between gap-3 rounded-lg border bg-muted/20 px-3 py-2"
+                      className="flex items-start justify-between gap-3 rounded-lg border bg-default/20 px-3 py-2"
                     >
                       <div className="min-w-0">
                         <div className="font-mono text-[11px] text-muted-foreground">
@@ -186,7 +186,7 @@ export default function JwtTool() {
                 <CopyButton value={JSON.stringify(decoded.header, null, 2)} size="xs" />
               }
             >
-              <pre className="h-[34dvh] min-h-[240px] overflow-auto rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed">
+              <pre className="h-[34dvh] min-h-[240px] overflow-auto rounded-lg border bg-default/30 p-3 font-mono text-[12.5px] leading-relaxed">
                 {JSON.stringify(decoded.header, null, 2)}
               </pre>
             </Field>
@@ -196,7 +196,7 @@ export default function JwtTool() {
                 <CopyButton value={JSON.stringify(decoded.payload, null, 2)} size="xs" />
               }
             >
-              <pre className="h-[34dvh] min-h-[240px] overflow-auto rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed">
+              <pre className="h-[34dvh] min-h-[240px] overflow-auto rounded-lg border bg-default/30 p-3 font-mono text-[12.5px] leading-relaxed">
                 {JSON.stringify(decoded.payload, null, 2)}
               </pre>
             </Field>
@@ -207,7 +207,7 @@ export default function JwtTool() {
               label="Signature（未验证）"
               action={<CopyButton value={decoded.signature} size="xs" />}
             >
-              <pre className="overflow-auto rounded-lg border bg-muted/20 p-3 font-mono text-[12px] break-all">
+              <pre className="overflow-auto rounded-lg border bg-default/20 p-3 font-mono text-[12px] break-all">
                 {decoded.signature}
               </pre>
             </Field>

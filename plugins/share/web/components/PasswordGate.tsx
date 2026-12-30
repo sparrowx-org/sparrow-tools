@@ -2,7 +2,7 @@
 
 import { Lock } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@heroui/react'
 import { api } from "../lib/api"
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -21,7 +21,7 @@ export function PasswordGate({ id, title, onUnlock }: { id: string; title: strin
       await api.unlock(id, password)
       onUnlock()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : '解锁失败')
+      toast.danger(error instanceof Error ? error.message : '解锁失败')
     } finally {
       setLoading(false)
     }
@@ -30,7 +30,7 @@ export function PasswordGate({ id, title, onUnlock }: { id: string; title: strin
   return (
     <Card className="mx-auto max-w-sm">
       <CardHeader className="items-center text-center">
-        <div className="bg-muted mb-2 flex size-11 items-center justify-center rounded-full">
+        <div className="bg-default mb-2 flex size-11 items-center justify-center rounded-full">
           <Lock className="size-5" />
         </div>
         <CardTitle>需要访问密码</CardTitle>

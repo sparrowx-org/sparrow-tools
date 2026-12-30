@@ -2,7 +2,7 @@
 
 import { Check, Copy, ExternalLink, QrCode, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@heroui/react'
 import { api, ApiError, type Share } from "../lib/api"
 import { copyText } from "../lib/clipboard"
 import { formatBytes, formatExpiry } from "../lib/format"
@@ -29,7 +29,7 @@ export function ResultCard({ share, onDeleted }: ResultCardProps) {
       setTimeout(() => setCopied(false), 1500)
       toast.success(`${label}已复制`)
     } else {
-      toast.error('复制失败，请手动复制')
+      toast.danger('复制失败，请手动复制')
     }
   }
 
@@ -47,7 +47,7 @@ export function ResultCard({ share, onDeleted }: ResultCardProps) {
         toast.success('该分享已不存在，已从本机列表移除')
         onDeleted?.(share.id)
       } else {
-        toast.error(error instanceof Error ? error.message : '删除失败')
+        toast.danger(error instanceof Error ? error.message : '删除失败')
       }
     } finally {
       setDeleting(false)
@@ -105,7 +105,7 @@ export function ResultCard({ share, onDeleted }: ResultCardProps) {
         )}
 
         {share.delete_token && (
-          <div className="bg-muted/60 flex flex-col gap-1 rounded-md p-3">
+          <div className="bg-default/60 flex flex-col gap-1 rounded-md p-3">
             <span className="text-muted-foreground text-xs">
               删除令牌（仅此一次显示，保存后可随时删除该分享）
             </span>

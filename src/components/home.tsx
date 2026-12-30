@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { History, Search } from "lucide-react";
 import { categories, toolMap, tools } from "@/lib/tools";
+import { Card } from "@/components/ui/card";
+import { Tabs } from "@/components/ui/tabs";
 import { ToolCard } from "@/components/tool-card";
 import { getRecentTools } from "@/lib/recent";
 import { cn } from "@/lib/utils";
@@ -26,14 +28,16 @@ export function Home() {
     window.dispatchEvent(new Event("sparrow:nav-change"));
   }, [searchParams]);
 
-  const recentTools = useMemo(
-    () =>
+  const [recentTools, setRecentTools] = useState<typeof tools>([]);
+
+  useEffect(() => {
+    setRecentTools(
       getRecentTools().flatMap((id) => {
         const tool = toolMap.get(id);
         return tool ? [tool] : [];
       }),
-    [],
-  );
+    );
+  }, []);
 
   const recentIds = useMemo(
     () => new Set(recentTools.map((tool) => tool.id)),
@@ -104,9 +108,13 @@ export function Home() {
       )}
 
       <section className="space-y-3">
-        <div className="flex flex-col gap-3 rounded-xl border border-border/65 bg-card/50 p-2.5 xl:flex-row xl:items-center">
-          <div className="flex shrink-0 items-center gap-1 rounded-lg bg-muted/70 p-1">
-            {(
+        <Card className="flex flex-col gap-3 rounded-[22px] p-2.5 xl:flex-row xl:items-center">
+          <Tabs
+            aria-label="运行环境"
+            size="sm"
+            value={runtime}
+            onValueChange={(value) => setRuntime(value as RuntimeFilter)}
+            options={(
               [
                 ["all", "全部", viewTools.length],
                 ["client", "客户端", viewTools.filter((tool) => tool.runtime === "client").length],
@@ -114,23 +122,16 @@ export function Home() {
               ] as const
             )
               .filter(([value]) => value !== "server" || hasServer)
-              .map(([value, label, count]) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setRuntime(value)}
-                  className={cn(
-                    "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors",
-                    runtime === value
-                      ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {label}
-                  <span className="text-[10px] opacity-60">{count}</span>
-                </button>
-              ))}
-          </div>
+              .map(([value, label, count]) => ({
+                value,
+                label: (
+                  <span className="inline-flex items-center gap-1.5">
+                    {label}
+                    <span className="text-[10px] opacity-60">{count}</span>
+                  </span>
+                ),
+              }))}
+          />
 
           <span className="hidden h-5 w-px shrink-0 bg-border xl:block" />
 
@@ -155,7 +156,7 @@ export function Home() {
           <span className="shrink-0 text-[11px] text-muted-foreground">
             当前 {visible.length} 个
           </span>
-        </div>
+        </Card>
 
         {isRecentView && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -174,7 +175,7 @@ export function Home() {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/30 px-6 py-16 text-center">
-            <span className="flex size-11 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+            <span className="flex size-11 items-center justify-center rounded-xl bg-default text-muted-foreground">
               <Search className="size-5" />
             </span>
             <p className="mt-3 text-sm font-medium">
@@ -211,7 +212,7 @@ function FilterChip({
         "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors",
         active
           ? "border-primary/30 bg-primary/10 text-primary"
-          : "border-transparent text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+          : "border-transparent text-muted-foreground hover:bg-default/70 hover:text-foreground",
       )}
     >
       {label}

@@ -7,14 +7,13 @@ import {
   ExternalLink,
   Eye,
   FileCode,
-  Loader2,
   QrCode,
   Trash2,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
-import { toast } from 'sonner'
+import { toast } from '@heroui/react'
 import { api, ApiError, type Share } from "./lib/api"
 import { copyText } from "./lib/clipboard"
 import { formatBytes, formatExpiry, formatTime } from "./lib/format"
@@ -28,7 +27,17 @@ import { QrPanel } from "./components/QrPanel"
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs } from '@/components/ui/tabs'
+import { ThinkingOrb } from '@/components/leibox/thinking-orb/ThinkingOrb'
+
+const LOADING_ORB_OPTIONS = {
+  state: 'searching' as const,
+  size: 28,
+  dots: 96,
+  interactive: false,
+  haptics: false,
+  color: '#7c5cff',
+}
 
 function isTextLike(share: Share): boolean {
   if (share.kind === 'file') return share.previewable && /^(text\/|application\/(json|xml|javascript|sql|yaml|toml))/.test(share.mime)
@@ -82,7 +91,7 @@ export function ViewPage({ id }: { id: string }) {
       setTimeout(() => setCopied(false), 1500)
       toast.success(`${label}已复制`)
     } else {
-      toast.error('复制失败，请手动复制')
+      toast.danger('复制失败，请手动复制')
     }
   }
 
@@ -104,7 +113,7 @@ export function ViewPage({ id }: { id: string }) {
         setError('分享已删除')
         setShare(null)
       } else {
-        toast.error(err instanceof Error ? err.message : '删除失败')
+        toast.danger(err instanceof Error ? err.message : '删除失败')
       }
     }
   }
@@ -112,7 +121,7 @@ export function ViewPage({ id }: { id: string }) {
   if (loading) {
     return (
       <div className="text-muted-foreground flex items-center justify-center gap-2 py-24 text-sm">
-        <Loader2 className="size-4 animate-spin" />
+        <ThinkingOrb options={LOADING_ORB_OPTIONS} className="size-7 shrink-0" />
         加载中…
       </div>
     )
@@ -192,18 +201,17 @@ export function ViewPage({ id }: { id: string }) {
             </Button>
           )}
           {showSourceToggle && (
-            <Tabs value={mode} onValueChange={(value) => setMode(value as 'preview' | 'source')} className="ml-auto">
-              <TabsList>
-                <TabsTrigger value="preview">
-                  <Eye />
-                  预览
-                </TabsTrigger>
-                <TabsTrigger value="source">
-                  <FileCode />
-                  源码
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
+            <Tabs
+              aria-label="查看模式"
+              className="ml-auto"
+              size="sm"
+              value={mode}
+              onValueChange={(value) => setMode(value as 'preview' | 'source')}
+              options={[
+                { value: 'preview', label: '预览', icon: <Eye /> },
+                { value: 'source', label: '源码', icon: <FileCode /> },
+              ]}
+            />
           )}
         </CardContent>
       </Card>

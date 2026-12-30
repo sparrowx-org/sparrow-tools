@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import { builtinCategories, builtinTools, type ToolMeta } from "@/lib/tools-meta";
 import { pluginTools } from "@/plugins/registry.generated";
+import { ToolLoading } from "@/components/tool-loading";
 
 export type { ToolMeta };
 
@@ -14,20 +15,20 @@ export interface Tool extends ToolMeta {
 }
 
 const builtinComponents: Record<string, ComponentType> = {
-  json: dynamic(() => import("@/tools/json"), { ssr: false }),
-  base64: dynamic(() => import("@/tools/base64"), { ssr: false }),
-  url: dynamic(() => import("@/tools/url"), { ssr: false }),
-  password: dynamic(() => import("@/tools/password"), { ssr: false }),
-  uuid: dynamic(() => import("@/tools/uuid"), { ssr: false }),
-  qrcode: dynamic(() => import("@/tools/qrcode"), { ssr: false }),
-  regex: dynamic(() => import("@/tools/regex"), { ssr: false }),
-  diff: dynamic(() => import("@/tools/diff"), { ssr: false }),
-  jwt: dynamic(() => import("@/tools/jwt"), { ssr: false }),
-  hash: dynamic(() => import("@/tools/hash"), { ssr: false }),
-  timestamp: dynamic(() => import("@/tools/timestamp"), { ssr: false }),
-  color: dynamic(() => import("@/tools/color"), { ssr: false }),
-  ip: dynamic(() => import("@/tools/ip"), { ssr: false }),
-  radix: dynamic(() => import("@/tools/radix"), { ssr: false }),
+  json: dynamic(() => import("@/tools/json"), { ssr: false, loading: ToolLoading }),
+  base64: dynamic(() => import("@/tools/base64"), { ssr: false, loading: ToolLoading }),
+  url: dynamic(() => import("@/tools/url"), { ssr: false, loading: ToolLoading }),
+  password: dynamic(() => import("@/tools/password"), { ssr: false, loading: ToolLoading }),
+  uuid: dynamic(() => import("@/tools/uuid"), { ssr: false, loading: ToolLoading }),
+  qrcode: dynamic(() => import("@/tools/qrcode"), { ssr: false, loading: ToolLoading }),
+  regex: dynamic(() => import("@/tools/regex"), { ssr: false, loading: ToolLoading }),
+  diff: dynamic(() => import("@/tools/diff"), { ssr: false, loading: ToolLoading }),
+  jwt: dynamic(() => import("@/tools/jwt"), { ssr: false, loading: ToolLoading }),
+  hash: dynamic(() => import("@/tools/hash"), { ssr: false, loading: ToolLoading }),
+  timestamp: dynamic(() => import("@/tools/timestamp"), { ssr: false, loading: ToolLoading }),
+  color: dynamic(() => import("@/tools/color"), { ssr: false, loading: ToolLoading }),
+  ip: dynamic(() => import("@/tools/ip"), { ssr: false, loading: ToolLoading }),
+  radix: dynamic(() => import("@/tools/radix"), { ssr: false, loading: ToolLoading }),
 };
 
 export const tools: Tool[] = [

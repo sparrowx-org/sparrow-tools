@@ -21,16 +21,10 @@ import {
   Table2,
   Wand2,
 } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { CopyButton } from "@/components/copy-button";
 import { JsonEditor } from "@/components/json-editor";
@@ -62,11 +56,14 @@ type ParseResult =
   | { ok: true; value: unknown }
   | { ok: false; error: string };
 
+type JsonView = "format" | "tree" | "table" | "query" | "yaml" | "types";
+
 export default function JsonTool() {
   const docsApi = useJsonDocs();
   const input = docsApi.active?.content ?? "";
   const setInput = docsApi.setContent;
   const [indent, setIndent] = usePersistentState("json:indent", "2");
+  const [view, setView] = useState<JsonView>("format");
 
   const indentValue = indent === "tab" ? "\t" : Number(indent);
 
@@ -118,7 +115,7 @@ export default function JsonTool() {
   }
 
   return (
-    <Tabs defaultValue="format" className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border/70">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[22px] border border-border/70">
       {/* 文档标签栏 */}
       <DocTabBar
         docs={docsApi.docs}
@@ -130,28 +127,22 @@ export default function JsonTool() {
       />
 
       {/* 功能区：视图切换 + 文档操作 */}
-      <div className="flex shrink-0 flex-wrap items-center gap-1 border-b border-border/60 bg-muted/20 px-2 py-1.5">
+      <div className="flex shrink-0 flex-wrap items-center gap-1 border-b border-border/60 bg-default/20 px-2 py-1.5">
         <div className="-mx-0.5 flex min-w-0 max-w-full items-center gap-1 overflow-x-auto px-0.5 pb-0.5">
-        <TabsList className="h-8 flex-nowrap rounded-md bg-transparent p-0">
-          <TabsTrigger value="format" className="h-7 gap-1.5 rounded-md px-2.5 text-[13px]">
-            <FileJson className="size-3.5" /> 编辑
-          </TabsTrigger>
-          <TabsTrigger value="tree" className="h-7 gap-1.5 rounded-md px-2.5 text-[13px]">
-            <Network className="size-3.5" /> 树形
-          </TabsTrigger>
-          <TabsTrigger value="table" className="h-7 gap-1.5 rounded-md px-2.5 text-[13px]">
-            <Table2 className="size-3.5" /> 表格
-          </TabsTrigger>
-          <TabsTrigger value="query" className="h-7 gap-1.5 rounded-md px-2.5 text-[13px]">
-            <Search className="size-3.5" /> 查询
-          </TabsTrigger>
-          <TabsTrigger value="yaml" className="h-7 gap-1.5 rounded-md px-2.5 text-[13px]">
-            <Sparkles className="size-3.5" /> YAML
-          </TabsTrigger>
-          <TabsTrigger value="types" className="h-7 gap-1.5 rounded-md px-2.5 text-[13px]">
-            <Code2 className="size-3.5" /> 类型
-          </TabsTrigger>
-        </TabsList>
+        <Tabs
+          aria-label="JSON 视图"
+          size="sm"
+          value={view}
+          onValueChange={(value) => setView(value as JsonView)}
+          options={[
+            { value: "format", label: "编辑", icon: <FileJson /> },
+            { value: "tree", label: "树形", icon: <Network /> },
+            { value: "table", label: "表格", icon: <Table2 /> },
+            { value: "query", label: "查询", icon: <Search /> },
+            { value: "yaml", label: "YAML", icon: <Sparkles /> },
+            { value: "types", label: "类型", icon: <Code2 /> },
+          ]}
+        />
         </div>
 
         <span className="mx-1 hidden h-4 w-px bg-border sm:block" />
@@ -211,15 +202,18 @@ export default function JsonTool() {
 
       {/* 内容区 */}
       <div className="flex min-h-0 flex-1 flex-col bg-background">
-        <TabsContent value="format" className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
+        {view === "format" && (
+        <div className="flex min-h-0 flex-1 flex-col">
           <JsonEditor
             value={input}
             onChange={setInput}
             className={cn("h-full", !parsed.ok && "border-0")}
           />
-        </TabsContent>
+        </div>
+        )}
 
-        <TabsContent value="tree" className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
+        {view === "tree" && (
+        <div className="flex min-h-0 flex-1 flex-col">
           {parsed.ok ? (
             <>
               <div className="flex shrink-0 items-center justify-between border-b border-border/60 px-3 py-1.5 text-[11px] text-muted-foreground">
@@ -231,27 +225,36 @@ export default function JsonTool() {
           ) : (
             <ErrorState message={parsed.error} />
           )}
-        </TabsContent>
+        </div>
+        )}
 
-        <TabsContent value="table" className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
+        {view === "table" && (
+        <div className="flex min-h-0 flex-1 flex-col">
           <TablePanel parsed={parsed} />
-        </TabsContent>
+        </div>
+        )}
 
-        <TabsContent value="query" className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
+        {view === "query" && (
+        <div className="flex min-h-0 flex-1 flex-col">
           <QueryPanel parsed={parsed} />
-        </TabsContent>
+        </div>
+        )}
 
-        <TabsContent value="yaml" className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
+        {view === "yaml" && (
+        <div className="flex min-h-0 flex-1 flex-col">
           <YamlPanel parsed={parsed} />
-        </TabsContent>
+        </div>
+        )}
 
-        <TabsContent value="types" className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
+        {view === "types" && (
+        <div className="flex min-h-0 flex-1 flex-col">
           <TypesPanel parsed={parsed} />
-        </TabsContent>
+        </div>
+        )}
       </div>
 
       {/* 状态栏 */}
-      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/60 bg-muted/20 px-3 py-1 text-[11px] text-muted-foreground">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/60 bg-default/20 px-3 py-1 text-[11px] text-muted-foreground">
         {parsed.ok ? (
           <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
             <CheckCircle2 className="size-3" />
@@ -277,20 +280,20 @@ export default function JsonTool() {
         )}
         <span className="ml-auto hidden items-center gap-2 lg:flex">
           <span className="inline-flex items-center gap-1">
-            <kbd className="rounded border bg-muted px-1 py-0.5 font-sans text-[10px]">⌘F</kbd>
+            <kbd className="rounded border bg-default px-1 py-0.5 font-sans text-[10px]">⌘F</kbd>
             查找
           </span>
           <span className="inline-flex items-center gap-1">
-            <kbd className="rounded border bg-muted px-1 py-0.5 font-sans text-[10px]">⌘H</kbd>
+            <kbd className="rounded border bg-default px-1 py-0.5 font-sans text-[10px]">⌘H</kbd>
             替换
           </span>
           <span className="inline-flex items-center gap-1">
-            <kbd className="rounded border bg-muted px-1 py-0.5 font-sans text-[10px]">⌘Z</kbd>
+            <kbd className="rounded border bg-default px-1 py-0.5 font-sans text-[10px]">⌘Z</kbd>
             撤销
           </span>
         </span>
       </div>
-    </Tabs>
+    </div>
   );
 }
 
@@ -311,7 +314,7 @@ function ActionButton({
       onClick={onClick}
       disabled={disabled}
       title={title}
-      className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[12.5px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3.5"
+      className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[12.5px] text-muted-foreground transition-colors hover:bg-accent-soft hover:text-foreground disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3.5"
     >
       {children}
     </button>
@@ -362,7 +365,7 @@ function TablePanel({ parsed }: { parsed: ParseResult }) {
     return (
       <div className="flex min-h-0 flex-1 items-center justify-center p-8 text-center text-sm text-muted-foreground">
         当前 JSON 中没有数组。表格视图适合展示对象数组，例如
-        <code className="mx-1 rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
+        <code className="mx-1 rounded bg-default px-1.5 py-0.5 font-mono text-xs">
           [{`{"id": 1}`}, {`{"id": 2}`}]
         </code>
         。
@@ -401,7 +404,7 @@ function TablePanel({ parsed }: { parsed: ParseResult }) {
 
       <div className="min-h-0 flex-1 overflow-auto">
         <table className="w-full border-collapse text-left text-sm">
-          <thead className="sticky top-0 z-10 bg-muted/90 backdrop-blur">
+          <thead className="sticky top-0 z-10 bg-default/90 backdrop-blur">
             <tr>
               <th className="whitespace-nowrap border-b px-3 py-2 text-[11px] font-medium text-muted-foreground">
                 #
@@ -418,7 +421,7 @@ function TablePanel({ parsed }: { parsed: ParseResult }) {
           </thead>
           <tbody>
             {objectRows.map((row, rowIndex) => (
-              <tr key={rowIndex} className="border-b border-border/50 last:border-0 hover:bg-muted/30">
+              <tr key={rowIndex} className="border-b border-border/50 last:border-0 hover:bg-default/30">
                 <td className="px-3 py-1.5 font-mono text-[10px] text-muted-foreground/60">
                   {rowIndex + 1}
                 </td>
@@ -465,20 +468,15 @@ function ArrayPicker({
     <div className="flex items-center gap-2">
       <span className="text-xs text-muted-foreground">数据源</span>
       <Select
+        label={<span className="sr-only">数据源</span>}
         value={String(index)}
-        onValueChange={(value) => onChange(Number(value))}
-      >
-        <SelectTrigger className="h-8 w-auto min-w-[10rem]">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {sources.map((source, sourceIndex) => (
-            <SelectItem key={source.label} value={String(sourceIndex)}>
-              {source.label} ({source.value.length})
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+        onValueChange={(value) => value && onChange(Number(value))}
+        options={sources.map((source, sourceIndex) => ({
+          value: String(sourceIndex),
+          label: `${source.label} (${source.value.length})`,
+        }))}
+        className="w-auto min-w-[10rem]"
+      />
     </div>
   );
 }

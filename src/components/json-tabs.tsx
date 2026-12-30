@@ -191,7 +191,7 @@ export function DocTabBar({
   }
 
   return (
-    <div className="flex shrink-0 items-center gap-1 border-b border-border/70 bg-muted/40">
+    <div className="flex shrink-0 items-center gap-1 border-b border-border/70 bg-default/40">
       <div
         ref={scrollRef}
         role="tablist"
@@ -256,7 +256,7 @@ export function DocTabBar({
                   event.stopPropagation();
                   onClose(doc.id);
                 }}
-                className="ml-1 flex size-4 items-center justify-center rounded opacity-0 transition-opacity hover:bg-accent group-hover:opacity-100 focus:opacity-100 data-[active=true]:opacity-100"
+                className="ml-1 flex size-4 items-center justify-center rounded opacity-0 transition-opacity hover:bg-accent-soft group-hover:opacity-100 focus:opacity-100 data-[active=true]:opacity-100"
                 data-active={isActive}
               >
                 <X className="size-3" />

@@ -240,7 +240,7 @@ export default function IpTool() {
           </Button>
         </div>
 
-        <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-border/60 bg-muted/20 px-3 py-2.5">
+        <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-border/60 bg-default/20 px-3 py-2.5">
           <input
             type="checkbox"
             checked={withMedia}
@@ -300,7 +300,7 @@ export default function IpTool() {
                     : "点击「开始检测」后显示本机地址"}
               </div>
               {scanned && (
-                <div className="space-y-2 rounded-lg border border-border/60 bg-muted/20 p-3">
+                <div className="space-y-2 rounded-lg border border-border/60 bg-default/20 p-3">
                   <p className="text-[11px] text-muted-foreground">
                     常见热点网关（兜底，可直接复制）
                   </p>
@@ -334,7 +334,7 @@ export default function IpTool() {
                     "flex items-center justify-between gap-3 rounded-lg border px-3 py-2",
                     address.hotspot
                       ? "border-emerald-500/40 bg-emerald-500/5"
-                      : "border-border/60 bg-muted/20",
+                      : "border-border/60 bg-default/20",
                   )}
                 >
                   <div className="min-w-0">
@@ -362,7 +362,7 @@ export default function IpTool() {
                 <CopyButton value={primaryValue} label="复制 IP:端口" size="xs" />
               }
             >
-              <div className="flex h-10 items-center rounded-lg border bg-muted/30 px-3 font-mono text-[13px]">
+              <div className="flex h-10 items-center rounded-lg border bg-default/30 px-3 font-mono text-[13px]">
                 {primaryValue}
               </div>
             </Field>
@@ -375,7 +375,7 @@ export default function IpTool() {
             公网 IP
           </div>
           {publicIp ? (
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/20 px-3 py-3">
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-default/20 px-3 py-3">
               <code className="break-all font-mono text-[13px]">{publicIp}</code>
               <CopyButton value={publicIp} size="icon-sm" />
             </div>
@@ -392,7 +392,7 @@ export default function IpTool() {
             公网 IP 通过调用第三方接口（ipify / ipinfo）获取，只发起一次查询请求，不携带本地数据。
           </p>
 
-          <div className="rounded-lg border border-border/60 bg-muted/20 p-3 text-[11px] leading-relaxed text-muted-foreground">
+          <div className="rounded-lg border border-border/60 bg-default/20 p-3 text-[11px] leading-relaxed text-muted-foreground">
             <p className="mb-1 flex items-center gap-1 font-medium text-foreground">
               <ShieldQuestion className="size-3.5" />
               为什么有时拿不到？

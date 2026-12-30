@@ -15,6 +15,7 @@ const config: NextConfig = {
   serverExternalPackages: ["better-sqlite3"],
   // 不要让 next dev/build 往仓库里写 AGENTS.md
   agentRules: false,
+  devIndicators: { position: "bottom-right" },
   experimental: { agentUpgrade: false },
 };
 

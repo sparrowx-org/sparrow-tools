@@ -95,7 +95,7 @@ export default function PasswordTool() {
   return (
     <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
       <Panel className="space-y-4">
-        <div className="relative rounded-xl border bg-muted/30 p-4">
+        <div className="relative rounded-xl border bg-default/30 p-4">
           <p className="break-all pr-2 font-mono text-lg leading-relaxed tracking-wide sm:text-xl">
             {password || (
               <span className="text-sm text-muted-foreground">请至少选择一种字符类型</span>
@@ -115,7 +115,7 @@ export default function PasswordTool() {
               </Button>
             </div>
           </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-default">
             <div
               className={cn(
                 "h-full rounded-full transition-all",
@@ -147,7 +147,7 @@ export default function PasswordTool() {
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           {toggles.map((toggle) => (
-            <label
+            <div
               key={toggle.key}
               className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2"
             >
@@ -159,25 +159,27 @@ export default function PasswordTool() {
               </span>
               <Switch
                 checked={options[toggle.key]}
+                aria-label={toggle.label}
                 onCheckedChange={(checked) =>
                   setOptions((current) => ({ ...current, [toggle.key]: checked }))
                 }
               />
-            </label>
+            </div>
           ))}
         </div>
-        <label className="flex cursor-pointer items-center justify-between rounded-lg border px-3 py-2">
+        <div className="flex items-center justify-between rounded-lg border px-3 py-2">
           <span className="text-sm">
             排除易混淆字符
             <span className="ml-1 font-mono text-[11px] text-muted-foreground">0 O 1 l I</span>
           </span>
           <Switch
             checked={options.excludeAmbiguous}
+            aria-label="排除易混淆字符"
             onCheckedChange={(checked) =>
               setOptions((current) => ({ ...current, excludeAmbiguous: checked }))
             }
           />
-        </label>
+        </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
           使用浏览器加密安全随机源 <code className="font-mono">crypto.getRandomValues</code>{" "}
           生成，并保证每种选中的字符至少出现一次。密码不会离开本页。

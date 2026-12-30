@@ -22,6 +22,9 @@ next-env.d.ts
 # share 插件运行时数据
 data/
 
+# 本地部署信息（含服务器与令牌，不提交）
+.deploy.local*
+
 # 插件 codegen 产物（构建前由 scripts/gen-plugins.mjs 生成）
 src/plugins/manifests.generated.ts
 src/plugins/registry.generated.ts

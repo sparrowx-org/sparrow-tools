@@ -222,7 +222,10 @@ export function inferKind(kind: string, filename: string, mime: string): ShareKi
   const ext = path.extname(filename).toLowerCase();
   if (ext === ".html" || ext === ".htm") return "html";
   if (ext === ".md" || ext === ".markdown") return "markdown";
-  if (isTextMime(mime)) return langFromFilename(filename) ? "code" : "text";
+  if (isTextMime(mime)) {
+    const lang = langFromFilename(filename);
+    return lang && lang !== "text" ? "code" : "text";
+  }
   return "file";
 }
 

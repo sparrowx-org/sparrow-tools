@@ -147,7 +147,7 @@ export default function RegexTool() {
           />
         </Field>
         <Field label="匹配高亮">
-          <div className="h-[38dvh] min-h-[220px] overflow-auto whitespace-pre-wrap break-words rounded-lg border bg-muted/20 p-3 font-mono text-[12.5px] leading-relaxed">
+          <div className="h-[38dvh] min-h-[220px] overflow-auto whitespace-pre-wrap break-words rounded-lg border bg-default/20 p-3 font-mono text-[12.5px] leading-relaxed">
             {highlighted || (
               <span className="text-muted-foreground/60">匹配结果会高亮显示</span>
             )}
@@ -159,7 +159,7 @@ export default function RegexTool() {
         <Panel className="p-0">
           <div className="max-h-72 overflow-auto">
             <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 border-b bg-muted/60 backdrop-blur text-xs text-muted-foreground">
+              <thead className="sticky top-0 border-b bg-default/60 backdrop-blur text-xs text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2 font-medium">#</th>
                   <th className="px-3 py-2 font-medium">匹配</th>
@@ -180,7 +180,7 @@ export default function RegexTool() {
                         {match.slice(1).map((group, groupIndex) => (
                           <span
                             key={groupIndex}
-                            className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]"
+                            className="rounded bg-default px-1.5 py-0.5 font-mono text-[11px]"
                           >
                             ${groupIndex + 1}: {group ?? "undefined"}
                           </span>
@@ -216,7 +216,7 @@ export default function RegexTool() {
           />
         </Field>
         <Field label="替换结果">
-          <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed">
+          <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg border bg-default/30 p-3 font-mono text-[12.5px] leading-relaxed">
             {replaced || <span className="text-muted-foreground/60">—</span>}
           </pre>
         </Field>

@@ -54,7 +54,7 @@ function CodecPanel() {
 
   return (
     <div className="space-y-3">
-      <Toolbar className="rounded-lg border border-border/60 bg-muted/30 px-2.5 py-2">
+      <Toolbar className="rounded-lg border border-border/60 bg-default/30 px-2.5 py-2">
         <Segmented
           value={kind}
           onChange={setKind}
@@ -119,7 +119,7 @@ function CodecPanel() {
         <Field label="结果" action={<CopyButton value={result} size="xs" />}>
           <pre
             className={cn(
-              "h-[calc(100dvh-220px)] min-h-[220px] overflow-auto whitespace-pre-wrap break-all rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed",
+              "h-[calc(100dvh-220px)] min-h-[220px] overflow-auto whitespace-pre-wrap break-all rounded-lg border bg-default/30 p-3 font-mono text-[12.5px] leading-relaxed",
               error && "border-destructive/40 bg-destructive/5",
             )}
           >
@@ -195,7 +195,7 @@ function QueryPanel() {
         <Panel className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
+              <thead className="border-b bg-default/40 text-xs text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2 font-medium">键</th>
                   <th className="px-4 py-2 font-medium">值</th>
@@ -229,7 +229,7 @@ function QueryPanel() {
         label="按 JSON 分组（同名参数合并为数组）"
         action={<CopyButton value={asJson} size="xs" />}
       >
-        <pre className="max-h-64 overflow-auto rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px]">
+        <pre className="max-h-64 overflow-auto rounded-lg border bg-default/30 p-3 font-mono text-[12.5px]">
           {asJson || <span className="text-muted-foreground/60">—</span>}
         </pre>
       </Field>

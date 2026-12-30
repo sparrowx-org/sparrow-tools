@@ -1,6 +1,6 @@
 "use client";
 
-import { FileUp, KeyRound, Link2, Loader2, Send, Upload, X } from 'lucide-react'
+import { KeyRound, Link2, Send, Upload } from 'lucide-react'
 import {
   useEffect,
   useId,
@@ -11,19 +11,54 @@ import {
   type FormEvent,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { toast } from 'sonner'
-import { api, getUploadToken, setUploadToken, type AppConfig, type Kind, type Share } from "../lib/api"
+import { toast } from '@heroui/react'
+import { api, getUploadToken, setUploadToken, type AppConfig, type Share } from "../lib/api"
 import { formatBytes } from "../lib/format"
-import { guessLanguage, LANG_OPTIONS } from "../lib/langs"
+import { LANG_OPTIONS, resolveContent } from "../lib/langs"
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from "@/components/ui/progress"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Select } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
+import { ThinkingOrb } from '@/components/leibox/thinking-orb/ThinkingOrb'
+import { UploadTray, type UploadFile } from '@/components/leibox/upload-tile/UploadTray'
+
+const THINKING_ORB_OPTIONS = {
+  state: 'thinking' as const,
+  size: 28,
+  dots: 96,
+  interactive: false,
+  haptics: false,
+  color: '#7c5cff',
+}
+
+function previewUpload(
+  _file: UploadFile,
+  onProgress: (progress: number) => void,
+  signal: AbortSignal,
+) {
+  return new Promise<void>((resolve, reject) => {
+    let value = 0.08
+    onProgress(value)
+    const timer = window.setInterval(() => {
+      if (signal.aborted) {
+        window.clearInterval(timer)
+        reject(new DOMException('Upload cancelled', 'AbortError'))
+        return
+      }
+      value = Math.min(1, value + 0.14)
+      onProgress(value)
+      if (value >= 1) {
+        window.clearInterval(timer)
+        resolve()
+      }
+    }, 90)
+  })
+}
 
 const TTL_OPTIONS = [
   { value: '3600', label: '1 小时' },
@@ -70,6 +105,15 @@ export function CreateForm({ config, onCreated, optionsTarget = null }: CreateFo
 
   const tokenRequired = config?.upload_token_required ?? false
   const maxBytes = config?.max_upload_bytes ?? 50 * 1024 * 1024
+  const previewFiles = file
+    ? [
+        {
+          id: `${file.name}-${file.size}-${file.lastModified}`,
+          name: file.name,
+          size: file.size,
+        },
+      ]
+    : []
 
   // Any file dropped anywhere on the card switches to the upload tab.
   useEffect(() => {
@@ -86,7 +130,7 @@ export function CreateForm({ config, onCreated, optionsTarget = null }: CreateFo
 
   function pickFile(picked: File) {
     if (picked.size > maxBytes) {
-      toast.error(`文件超过上限 ${formatBytes(maxBytes)}`)
+      toast.danger(`文件超过上限 ${formatBytes(maxBytes)}`)
       return
     }
     setFile(picked)
@@ -106,18 +150,6 @@ export function CreateForm({ config, onCreated, optionsTarget = null }: CreateFo
     if (picked) pickFile(picked)
   }
 
-  function resolveKind(): { kind: Kind; lang: string } {
-    const picked = lang === 'auto' ? '' : lang
-    const guessed = picked || guessLanguage(content)
-    if (kindChoice !== 'auto') {
-      return { kind: kindChoice as Kind, lang: picked || (kindChoice === 'code' ? guessed : '') }
-    }
-    if (guessed === 'html') return { kind: 'html', lang: '' }
-    if (guessed === 'markdown') return { kind: 'markdown', lang: '' }
-    if (guessed) return { kind: 'code', lang: guessed }
-    return { kind: 'text', lang: '' }
-  }
-
   function resolveTtl(): number {
     if (ttl !== 'custom') return Number(ttl)
     const minutes = Number(customMinutes)
@@ -127,15 +159,15 @@ export function CreateForm({ config, onCreated, optionsTarget = null }: CreateFo
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (tokenRequired && !uploadToken) {
-      toast.error('请先填写上传令牌')
+      toast.danger('请先填写上传令牌')
       return
     }
     if (tab === 'paste' && !content.trim()) {
-      toast.error('请先粘贴内容')
+      toast.danger('请先粘贴内容')
       return
     }
     if (tab === 'file' && !file) {
-      toast.error('请先选择文件')
+      toast.danger('请先选择文件')
       return
     }
 
@@ -153,7 +185,7 @@ export function CreateForm({ config, onCreated, optionsTarget = null }: CreateFo
         form.append('ttl', String(ttlSeconds))
         share = await api.createFile(form, setProgress)
       } else {
-        const { kind, lang: resolvedLang } = resolveKind()
+        const { kind, lang: resolvedLang } = resolveContent(content, kindChoice, lang)
         share = await api.createText({
           content,
           kind,
@@ -173,7 +205,7 @@ export function CreateForm({ config, onCreated, optionsTarget = null }: CreateFo
       setFile(null)
       if (fileInput.current) fileInput.current.value = ''
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : '创建失败')
+      toast.danger(error instanceof Error ? error.message : '创建失败')
     } finally {
       setSubmitting(false)
     }
@@ -200,20 +232,15 @@ export function CreateForm({ config, onCreated, optionsTarget = null }: CreateFo
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="ttl">有效期</Label>
-          <div className="flex items-center gap-2">
-            <Select value={ttl} onValueChange={setTtl}>
-              <SelectTrigger id="ttl" className="flex-1">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TTL_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <Label>有效期</Label>
+          <div className="flex items-end gap-2">
+            <Select
+              label={<span className="sr-only">有效期</span>}
+              value={ttl}
+              onValueChange={(value) => value && setTtl(value)}
+              options={TTL_OPTIONS}
+              className="min-w-0 flex-1"
+            />
             {ttl === 'custom' && (
               <Input
                 form={formId}
@@ -279,9 +306,15 @@ export function CreateForm({ config, onCreated, optionsTarget = null }: CreateFo
         <Separator />
 
         {submitting && tab === 'file' && <Progress value={progress} />}
+        {submitting && (
+          <div className="text-muted-foreground flex items-center justify-center gap-2 text-xs">
+            <ThinkingOrb options={THINKING_ORB_OPTIONS} className="size-7 shrink-0" />
+            <span>正在生成短链…</span>
+          </div>
+        )}
 
         <Button type="submit" form={formId} size="lg" disabled={submitting} className="w-full">
-          {submitting ? <Loader2 className="animate-spin" /> : tab === 'file' ? <Upload /> : <Send />}
+          {tab === 'file' ? <Upload /> : <Send />}
           {submitting ? '生成中…' : '生成短链'}
         </Button>
       </CardContent>
@@ -302,17 +335,19 @@ export function CreateForm({ config, onCreated, optionsTarget = null }: CreateFo
       >
         <CardContent className="p-5">
           <form id={formId} onSubmit={submit} className="flex flex-col gap-4">
-          <Tabs value={tab} onValueChange={(value) => setTab(value as 'paste' | 'file')}>
-            <TabsList className="w-full">
-              <TabsTrigger value="paste" className="flex-1">
-                粘贴内容
-              </TabsTrigger>
-              <TabsTrigger value="file" className="flex-1">
-                上传文件
-              </TabsTrigger>
-            </TabsList>
+          <Tabs
+            aria-label="内容来源"
+            className="w-full"
+            value={tab}
+            onValueChange={(value) => setTab(value as 'paste' | 'file')}
+            options={[
+              { value: 'paste', label: '粘贴内容' },
+              { value: 'file', label: '上传文件' },
+            ]}
+          />
 
-            <TabsContent value="paste" className="mt-3 flex flex-col gap-3">
+            {tab === 'paste' && (
+              <div className="mt-3 flex flex-col gap-3">
               <Textarea
                 value={content}
                 onChange={(event) => setContent(event.target.value)}
@@ -322,65 +357,53 @@ export function CreateForm({ config, onCreated, optionsTarget = null }: CreateFo
               />
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="kind">内容类型</Label>
-                  <Select value={kindChoice} onValueChange={setKindChoice}>
-                    <SelectTrigger id="kind">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {KIND_OPTIONS.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Label>内容类型</Label>
+                  <Select
+                    label={<span className="sr-only">内容类型</span>}
+                    value={kindChoice}
+                    onValueChange={(value) => value && setKindChoice(value)}
+                    options={KIND_OPTIONS}
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="lang">语法高亮</Label>
-                  <Select value={lang} onValueChange={setLang}>
-                    <SelectTrigger id="lang">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {LANG_OPTIONS.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Label>语法高亮</Label>
+                  <Select
+                    label={<span className="sr-only">语法高亮</span>}
+                    value={lang}
+                    onValueChange={(value) => value && setLang(value)}
+                    options={LANG_OPTIONS}
+                  />
                 </div>
               </div>
-            </TabsContent>
+              </div>
+            )}
 
-            <TabsContent value="file" className="mt-3">
+            {tab === 'file' && (
+              <div className="mt-3">
               <input ref={fileInput} type="file" className="hidden" onChange={onFileChange} />
-              {file ? (
-                <div className="flex items-center justify-between gap-3 rounded-lg border p-4">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium">{file.name}</p>
-                    <p className="text-muted-foreground text-sm">{formatBytes(file.size)}</p>
-                  </div>
-                  <Button type="button" variant="ghost" size="icon" onClick={() => setFile(null)} aria-label="移除文件">
-                    <X />
-                  </Button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => fileInput.current?.click()}
-                  className="hover:border-primary hover:bg-accent/40 flex w-full flex-col items-center gap-2 rounded-lg border border-dashed p-10 transition-colors"
-                >
-                  <FileUp className="text-muted-foreground size-8" />
-                  <span className="font-medium">点击选择文件，或直接拖拽到这里</span>
-                  <span className="text-muted-foreground text-sm">
+              <div className="hover:border-primary flex w-full flex-col items-center gap-3 rounded-xl border border-dashed px-4 py-8 transition-colors">
+                <UploadTray
+                  files={previewFiles}
+                  upload={previewUpload}
+                  maxSize={maxBytes}
+                  size={72}
+                  gap={8}
+                  locale="zh"
+                  onAdd={() => fileInput.current?.click()}
+                  onRemove={() => {
+                    setFile(null)
+                    if (fileInput.current) fileInput.current.value = ''
+                  }}
+                />
+                <div className="text-center text-sm">
+                  <p className="font-medium">点击 + 选择文件，或直接拖拽到这里</p>
+                  <p className="text-muted-foreground mt-1">
                     也可以 Ctrl/⌘ + V 粘贴剪贴板中的文件 · 单个最大 {formatBytes(maxBytes)}
-                  </span>
-                </button>
-              )}
-            </TabsContent>
-          </Tabs>
+                  </p>
+                </div>
+              </div>
+              </div>
+            )}
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="title">标题（可选）</Label>

@@ -230,7 +230,7 @@ function TimestampCard({
   copyable?: boolean;
 }) {
   return (
-    <div className="rounded-lg border bg-muted/20 p-3">
+    <div className="rounded-lg border bg-default/20 p-3">
       <div className="flex items-center justify-between">
         <span className="text-[11px] text-muted-foreground">{label}</span>
         {copyable && <CopyButton value={value} size="icon-sm" />}
@@ -242,7 +242,7 @@ function TimestampCard({
 
 function ResultRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/20 px-3 py-2">
+    <div className="flex items-center justify-between gap-3 rounded-lg border bg-default/20 px-3 py-2">
       <span className="shrink-0 text-[11px] text-muted-foreground">{label}</span>
       <span className="min-w-0 break-all text-right font-mono text-[12.5px]">{value}</span>
       <CopyButton value={value} size="icon-sm" />

@@ -131,7 +131,7 @@ export default function RadixTool() {
         {error && <p className="text-xs text-destructive">{error}</p>}
 
         {decimal !== null && (
-          <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/20 px-3 py-2 text-[11px] text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-default/20 px-3 py-2 text-[11px] text-muted-foreground">
             <Badge variant="outline">{decimal.toString(2).length} bit</Badge>
             <span>二进制分组：</span>
             <code className="font-mono text-foreground">{grouped.binary || "0"}</code>
@@ -156,7 +156,7 @@ export default function RadixTool() {
             </Button>
           }
         >
-          <pre className="overflow-auto rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed">
+          <pre className="overflow-auto rounded-lg border bg-default/30 p-3 font-mono text-[12.5px] leading-relaxed">
             {`十进制  ${values[10] || "—"}
 十六进制 0x${values[16] || "—"}
 二进制   0b${values[2] || "—"}

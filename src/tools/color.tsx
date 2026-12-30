@@ -250,7 +250,7 @@ export default function ColorTool() {
             Object.entries(formats).map(([label, value]) => (
               <div
                 key={label}
-                className="flex items-center justify-between gap-2 rounded-lg border bg-muted/20 px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-lg border bg-default/20 px-3 py-2"
               >
                 <span className="w-12 shrink-0 text-[11px] uppercase text-muted-foreground">
                   {label}

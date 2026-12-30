@@ -6,13 +6,7 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/components/ui/select";
 import { Field, Panel } from "@/components/field";
 import { usePersistentState } from "@/lib/use-persistent-state";
 
@@ -82,32 +76,29 @@ export default function QrCodeTool() {
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="尺寸">
             <Select
+              label={<span className="sr-only">尺寸</span>}
               value={String(size)}
-              onValueChange={(value) => setSize(Number(value))}
-            >
-              <SelectTrigger className="h-9 w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="200">200 × 200</SelectItem>
-                <SelectItem value="280">280 × 280</SelectItem>
-                <SelectItem value="360">360 × 360</SelectItem>
-                <SelectItem value="480">480 × 480</SelectItem>
-              </SelectContent>
-            </Select>
+              onValueChange={(value) => value && setSize(Number(value))}
+              options={[
+                { value: "200", label: "200 × 200" },
+                { value: "280", label: "280 × 280" },
+                { value: "360", label: "360 × 360" },
+                { value: "480", label: "480 × 480" },
+              ]}
+            />
           </Field>
           <Field label="纠错级别">
-            <Select value={level} onValueChange={(value) => setLevel(value as Level)}>
-              <SelectTrigger className="h-9 w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="L">L · 7%</SelectItem>
-                <SelectItem value="M">M · 15%</SelectItem>
-                <SelectItem value="Q">Q · 25%</SelectItem>
-                <SelectItem value="H">H · 30%</SelectItem>
-              </SelectContent>
-            </Select>
+            <Select
+              label={<span className="sr-only">纠错级别</span>}
+              value={level}
+              onValueChange={(value) => value && setLevel(value as Level)}
+              options={[
+                { value: "L", label: "L · 7%" },
+                { value: "M", label: "M · 15%" },
+                { value: "Q", label: "Q · 25%" },
+                { value: "H", label: "H · 30%" },
+              ]}
+            />
           </Field>
         </div>
 

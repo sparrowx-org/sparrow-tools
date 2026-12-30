@@ -42,7 +42,7 @@ export function CodeBlock({ code, lang, lineNumbers = false, className }: CodeBl
   return (
     <div
       className={cn(
-        'bg-muted/40 relative overflow-hidden rounded-lg border',
+        'bg-default/40 relative overflow-hidden rounded-lg border',
         lineNumbers && 'with-lines',
         className,
       )}

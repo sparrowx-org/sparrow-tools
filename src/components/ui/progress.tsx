@@ -1,5 +1,8 @@
 "use client";
 
+import {
+  ProgressBar as HeroProgressBar,
+} from "@heroui/react";
 import { cn } from "@/lib/utils";
 
 /** 进度条，value 取 0–1。 */
@@ -10,14 +13,17 @@ export function Progress({
   value?: number;
   className?: string;
 }) {
+  const percent = Math.round(Math.min(1, Math.max(0, value)) * 100);
   return (
-    <div
-      className={cn("h-2 w-full overflow-hidden rounded-full bg-secondary", className)}
+    <HeroProgressBar
+      value={percent}
+      aria-label="上传进度"
+      size="sm"
+      className={cn("w-full", className)}
     >
-      <div
-        className="h-full bg-primary transition-[width] duration-200"
-        style={{ width: `${Math.min(100, Math.max(0, value * 100))}%` }}
-      />
-    </div>
+      <HeroProgressBar.Track>
+        <HeroProgressBar.Fill />
+      </HeroProgressBar.Track>
+    </HeroProgressBar>
   );
 }

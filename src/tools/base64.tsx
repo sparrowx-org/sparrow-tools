@@ -51,7 +51,7 @@ export default function Base64Tool() {
 
       {tab === "text" ? (
         <div className="space-y-3">
-          <Toolbar className="rounded-lg border border-border/60 bg-muted/30 px-2.5 py-2">
+          <Toolbar className="rounded-lg border border-border/60 bg-default/30 px-2.5 py-2">
             <Segmented
               value={mode}
               onChange={(value) => run(value)}
@@ -108,7 +108,7 @@ export default function Base64Tool() {
             >
               <pre
                 className={cn(
-                  "h-[calc(100dvh-220px)] min-h-[240px] overflow-auto whitespace-pre-wrap break-words rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed",
+                  "h-[calc(100dvh-220px)] min-h-[240px] overflow-auto whitespace-pre-wrap break-words rounded-lg border bg-default/30 p-3 font-mono text-[12.5px] leading-relaxed",
                   error && "border-destructive/40 bg-destructive/5",
                 )}
               >
@@ -195,7 +195,7 @@ function FilePanel() {
           label="文件的 Base64"
           action={<CopyButton value={fileInfo?.base64 ?? ""} size="xs" />}
         >
-          <pre className="max-h-[240px] min-h-[120px] overflow-auto whitespace-pre-wrap break-all rounded-lg border bg-muted/30 p-3 font-mono text-[12px] leading-relaxed">
+          <pre className="max-h-[240px] min-h-[120px] overflow-auto whitespace-pre-wrap break-all rounded-lg border bg-default/30 p-3 font-mono text-[12px] leading-relaxed">
             {fileInfo?.base64 || (
               <span className="text-muted-foreground/60">选择文件后在此显示 Base64</span>
             )}

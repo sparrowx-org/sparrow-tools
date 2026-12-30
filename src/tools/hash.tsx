@@ -77,10 +77,14 @@ export default function HashTool() {
           action={
             <div className="flex items-center gap-3">
               <span className="text-[11px] text-muted-foreground">{bytes} 字节</span>
-              <label className="flex items-center gap-1.5">
-                <Switch checked={uppercase} onCheckedChange={setUppercase} />
+              <div className="flex items-center gap-1.5">
+                <Switch
+                  checked={uppercase}
+                  onCheckedChange={setUppercase}
+                  aria-label="大写"
+                />
                 <span className="text-xs text-muted-foreground">大写</span>
-              </label>
+              </div>
             </div>
           }
         >
@@ -130,7 +134,7 @@ export default function HashTool() {
                 </div>
                 <CopyButton value={value} />
               </div>
-              <pre className="overflow-auto whitespace-pre-wrap break-all rounded-md bg-muted/40 px-3 py-2 font-mono text-[12.5px] leading-relaxed">
+              <pre className="overflow-auto whitespace-pre-wrap break-all rounded-md bg-default/40 px-3 py-2 font-mono text-[12.5px] leading-relaxed">
                 {value || <span className="text-muted-foreground/60">—</span>}
               </pre>
             </Panel>

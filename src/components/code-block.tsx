@@ -17,7 +17,7 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        "group relative rounded-lg border bg-muted/30",
+        "group relative rounded-lg border bg-default/30",
         tone === "error" && "border-destructive/40 bg-destructive/5",
         tone === "success" && "border-emerald-500/30 bg-emerald-500/5",
         className,

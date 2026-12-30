@@ -175,7 +175,7 @@ export function JsonEditor({
           replaceRequest={replaceRequest}
         />
       </div>
-      <div className="flex shrink-0 items-center justify-between border-t border-border/60 bg-muted/20 px-3 py-1 font-mono text-[10.5px] text-muted-foreground">
+      <div className="flex shrink-0 items-center justify-between border-t border-border/60 bg-default/20 px-3 py-1 font-mono text-[10.5px] text-muted-foreground">
         <span>
           行 {cursor.line}，列 {cursor.column}
         </span>

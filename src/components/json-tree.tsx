@@ -50,7 +50,7 @@ function JsonNode({
     <div className="font-mono text-[12.5px] leading-6">
       <div
         className={cn(
-          "group flex items-start gap-1 rounded px-1.5 hover:bg-muted/60",
+          "group flex items-start gap-1 rounded px-1.5 hover:bg-default/60",
           isBranch && "cursor-pointer"
         )}
         onClick={() => isBranch && setOpen((current) => !current)}

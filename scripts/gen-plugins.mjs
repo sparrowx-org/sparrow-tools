@@ -194,13 +194,13 @@ async function main() {
       const { entry: file, icon, ...rest } = entry;
       return `  {\n${Object.entries(rest)
         .map(([key, value]) => `    ${key}: ${JSON.stringify(value)},`)
-        .join("\n")}\n    icon: ${icon},\n    component: dynamic(() => import("${modulePath(`${rest.plugin}/${file}`)}"), { ssr: false }),\n  },`;
+        .join("\n")}\n    icon: ${icon},\n    component: dynamic(() => import("${modulePath(`${rest.plugin}/${file}`)}"), { ssr: false, loading: ToolLoading }),\n  },`;
     })
     .join("\n");
   const iconImport = importLines ? `import {\n${importLines}\n} from "lucide-react";\n` : "";
   emit(
     "src/plugins/registry.generated.ts",
-    `${BANNER}"use client";\n\nimport dynamic from "next/dynamic";\n${iconImport}import type { PluginTool } from "@/plugins/types";\n\nexport const pluginTools: PluginTool[] = ${entryLines ? `[\n${entryLines}\n]` : "[]"};\n`,
+    `${BANNER}"use client";\n\nimport dynamic from "next/dynamic";\n${iconImport}import { ToolLoading } from "@/components/tool-loading";\nimport type { PluginTool } from "@/plugins/types";\n\nexport const pluginTools: PluginTool[] = ${entryLines ? `[\n${entryLines}\n]` : "[]"};\n`,
   );
 
   const mcpEntries = [];

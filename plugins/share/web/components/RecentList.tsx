@@ -2,7 +2,7 @@
 
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@heroui/react'
 import { api, ApiError } from "../lib/api"
 import { formatTime } from "../lib/format"
 import { forget, type RecentShare } from "../lib/recent"
@@ -27,7 +27,7 @@ export function RecentList({ items, onChanged }: { items: RecentShare[]; onChang
         forget(item.id)
         toast.success('该分享已不存在，已从本机列表移除')
       } else {
-        toast.error(error instanceof Error ? error.message : '删除失败')
+        toast.danger(error instanceof Error ? error.message : '删除失败')
       }
     } finally {
       setBusy(null)

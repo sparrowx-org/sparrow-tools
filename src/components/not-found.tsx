@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 export function NotFound() {
   return (
     <div className="flex flex-col items-center justify-center gap-4 px-4 py-24 text-center">
-      <span className="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-default text-muted-foreground">
         <Compass className="size-6" />
       </span>
       <div className="space-y-1">

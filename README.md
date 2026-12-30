@@ -181,7 +181,7 @@ curl -X POST localhost:8080/api/p/share/shares \
 ```
 src/
   app/                 Next App Router：首页、工具页、API、插件页面
-  components/          通用组件、shadcn 风格 UI、JSON 编辑器
+  components/          通用组件、HeroUI 封装、LeiBox 特效、JSON 编辑器
   lib/                 工具元数据、注册表、主题、存储
   mcp/                 宿主 MCP 协议适配与插件契约
   tools/               内置客户端工具（懒加载）

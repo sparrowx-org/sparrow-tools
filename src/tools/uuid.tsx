@@ -4,13 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { CopyButton } from "@/components/copy-button";
 import { Field, Panel, Toolbar } from "@/components/field";
@@ -81,7 +75,7 @@ export default function UuidTool() {
     <div className="space-y-4">
       <Panel className="space-y-4">
         <Toolbar className="justify-between">
-          <div className="flex rounded-lg bg-muted/70 p-0.5">
+          <div className="flex rounded-lg bg-default/70 p-0.5">
             {(
               [
                 ["uuid", "UUID v4"],
@@ -132,44 +126,42 @@ export default function UuidTool() {
               </Field>
               <Field label="字符集">
                 <Select
+                  label={<span className="sr-only">字符集</span>}
                   value={charset}
-                  onValueChange={(value) => setCharset(value as CharsetKey)}
-                >
-                  <SelectTrigger className="h-9 w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="alphanumeric">字母 + 数字</SelectItem>
-                    <SelectItem value="lowercase">小写 + 数字</SelectItem>
-                    <SelectItem value="uppercase">大写 + 数字</SelectItem>
-                    <SelectItem value="digits">仅数字</SelectItem>
-                    <SelectItem value="hex">十六进制</SelectItem>
-                  </SelectContent>
-                </Select>
+                  onValueChange={(value) => value && setCharset(value as CharsetKey)}
+                  options={[
+                    { value: "alphanumeric", label: "字母 + 数字" },
+                    { value: "lowercase", label: "小写 + 数字" },
+                    { value: "uppercase", label: "大写 + 数字" },
+                    { value: "digits", label: "仅数字" },
+                    { value: "hex", label: "十六进制" },
+                  ]}
+                />
               </Field>
             </>
           ) : (
             <Field label="格式">
               <Select
+                label={<span className="sr-only">格式</span>}
                 value={hyphens ? "hyphen" : "plain"}
                 onValueChange={(value) => setHyphens(value === "hyphen")}
-              >
-                <SelectTrigger className="h-9 w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="hyphen">带连字符</SelectItem>
-                  <SelectItem value="plain">无连字符</SelectItem>
-                </SelectContent>
-              </Select>
+                options={[
+                  { value: "hyphen", label: "带连字符" },
+                  { value: "plain", label: "无连字符" },
+                ]}
+              />
             </Field>
           )}
 
           <Field label="大小写">
-            <label className="flex h-9 items-center justify-between rounded-lg border px-3">
+            <div className="flex h-9 items-center justify-between rounded-lg border px-3">
               <span className="text-xs text-muted-foreground">转大写</span>
-              <Switch checked={uppercase} onCheckedChange={setUppercase} />
-            </label>
+              <Switch
+                checked={uppercase}
+                onCheckedChange={setUppercase}
+                aria-label="转大写"
+              />
+            </div>
           </Field>
         </div>
       </Panel>
@@ -185,7 +177,7 @@ export default function UuidTool() {
             </Button>
           </div>
         </div>
-        <div className="divide-y divide-border/60 overflow-hidden rounded-lg border bg-muted/20">
+        <div className="divide-y divide-border/60 overflow-hidden rounded-lg border bg-default/20">
           {items.map((item, index) => (
             <div
               key={`${item}-${index}`}

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 
@@ -39,15 +40,17 @@ export function Panel({
   children: ReactNode;
   className?: string;
 }) {
+  const hasPadding = /(^|\s)!?p[xytrbl]?-/.test(className ?? "");
   return (
-    <div
+    <Card
       className={cn(
-        "rounded-lg border border-border/80 bg-card p-3 sm:p-4",
+        "rounded-[22px]",
+        !hasPadding && "p-3 sm:p-4",
         className,
       )}
     >
       {children}
-    </div>
+    </Card>
   );
 }
 

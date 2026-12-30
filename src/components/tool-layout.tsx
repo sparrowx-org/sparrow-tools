@@ -12,7 +12,7 @@ export function ToolLayout({ tool, children }: { tool: Tool; children: ReactNode
       <div className="flex h-9 shrink-0 items-center gap-2">
         <Link
           href="/"
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg px-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:px-2"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg px-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent-soft hover:text-foreground sm:px-2"
         >
           <ArrowLeft className="size-4" />
           <span className="hidden sm:inline">全部工具</span>
