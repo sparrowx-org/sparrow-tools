@@ -6,6 +6,8 @@ out
 dist
 data
 *.log
+.env
+.env.*
 .DS_Store
 next-env.d.ts
 *.tsbuildinfo

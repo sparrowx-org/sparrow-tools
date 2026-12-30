@@ -87,7 +87,7 @@ export default function HashTool() {
           <Textarea
             value={text}
             onChange={(event) => setText(event.target.value)}
-            className="h-40 resize-none"
+            className="h-[32dvh] min-h-[180px] resize-none"
             placeholder="输入需要计算哈希的文本"
           />
         </Field>

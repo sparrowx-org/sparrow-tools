@@ -142,12 +142,12 @@ export default function RegexTool() {
           <Textarea
             value={text}
             onChange={(event) => setText(event.target.value)}
-            className="h-[220px] resize-none"
+            className="h-[38dvh] min-h-[220px] resize-none"
             placeholder="输入要匹配的文本"
           />
         </Field>
         <Field label="匹配高亮">
-          <div className="h-[220px] overflow-auto whitespace-pre-wrap break-words rounded-lg border bg-muted/20 p-3 font-mono text-[12.5px] leading-relaxed">
+          <div className="h-[38dvh] min-h-[220px] overflow-auto whitespace-pre-wrap break-words rounded-lg border bg-muted/20 p-3 font-mono text-[12.5px] leading-relaxed">
             {highlighted || (
               <span className="text-muted-foreground/60">匹配结果会高亮显示</span>
             )}

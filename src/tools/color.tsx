@@ -143,7 +143,7 @@ export default function ColorTool() {
     <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
       <Panel className="space-y-4">
         <div
-          className="flex h-40 items-center justify-center rounded-xl border shadow-inner"
+          className="flex h-[30dvh] min-h-[200px] items-center justify-center rounded-xl border shadow-inner"
           style={{ backgroundColor: rgb ? formats?.hex : undefined }}
         >
           <span

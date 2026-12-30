@@ -37,6 +37,12 @@ open http://localhost:8080
 ./scripts/smoke.sh     # 冒烟测试
 ```
 
+`docker compose` 会自动读取根目录 `.env`，并把其中的 `MCP_AUTH_TOKEN` 注入容器。修改 Token 后执行：
+
+```bash
+docker compose up -d --force-recreate
+```
+
 ## 内置工具
 
 | 分类 | 工具 |

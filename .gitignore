@@ -8,6 +8,11 @@ dist-ssr
 .idea
 *.log
 
+# 本地环境变量与密钥
+.env
+.env.*
+!.env.example
+
 # Next.js
 .next/
 out/

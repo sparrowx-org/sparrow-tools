@@ -113,13 +113,13 @@ function CodecPanel() {
               setValue(event.target.value);
               setError("");
             }}
-            className="h-[calc(100dvh-260px)] min-h-[220px] resize-none"
+            className="h-[calc(100dvh-220px)] min-h-[220px] resize-none"
           />
         </Field>
         <Field label="结果" action={<CopyButton value={result} size="xs" />}>
           <pre
             className={cn(
-              "h-[calc(100dvh-260px)] min-h-[220px] overflow-auto whitespace-pre-wrap break-all rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed",
+              "h-[calc(100dvh-220px)] min-h-[220px] overflow-auto whitespace-pre-wrap break-all rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed",
               error && "border-destructive/40 bg-destructive/5",
             )}
           >

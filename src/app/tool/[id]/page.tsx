@@ -33,7 +33,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     pluginManifests.some((plugin) => plugin.tool && plugin.id === id);
   if (!known) notFound();
   return (
-    <main className="mx-auto flex h-full w-full max-w-[1440px] flex-col px-4 py-3 sm:px-6">
+    <main className="flex h-full min-h-0 w-full flex-col px-2 py-2 sm:px-3 lg:px-4 lg:py-3">
       <ToolPage id={id} />
     </main>
   );

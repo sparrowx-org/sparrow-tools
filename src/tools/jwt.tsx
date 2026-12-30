@@ -110,7 +110,7 @@ export default function JwtTool() {
         <Textarea
           value={token}
           onChange={(event) => setToken(event.target.value)}
-          className="h-32 resize-none break-all"
+          className="h-[24dvh] min-h-[150px] resize-none break-all"
           placeholder="粘贴 JWT Token"
         />
       </Field>
@@ -186,7 +186,7 @@ export default function JwtTool() {
                 <CopyButton value={JSON.stringify(decoded.header, null, 2)} size="xs" />
               }
             >
-              <pre className="h-64 overflow-auto rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed">
+              <pre className="h-[34dvh] min-h-[240px] overflow-auto rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed">
                 {JSON.stringify(decoded.header, null, 2)}
               </pre>
             </Field>
@@ -196,7 +196,7 @@ export default function JwtTool() {
                 <CopyButton value={JSON.stringify(decoded.payload, null, 2)} size="xs" />
               }
             >
-              <pre className="h-64 overflow-auto rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed">
+              <pre className="h-[34dvh] min-h-[240px] overflow-auto rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed">
                 {JSON.stringify(decoded.payload, null, 2)}
               </pre>
             </Field>

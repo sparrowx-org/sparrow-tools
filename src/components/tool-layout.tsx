@@ -8,30 +8,32 @@ import type { Tool } from "@/lib/tools";
 export function ToolLayout({ tool, children }: { tool: Tool; children: ReactNode }) {
   const Icon = tool.icon;
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2.5">
-      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1">
+    <div className="flex min-h-0 flex-1 flex-col gap-1.5">
+      <div className="flex h-9 shrink-0 items-center gap-2">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg px-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:px-2"
         >
           <ArrowLeft className="size-4" />
-          全部工具
+          <span className="hidden sm:inline">全部工具</span>
         </Link>
-        <span className="h-4 w-px bg-border" />
-        <div className="flex min-w-0 items-center gap-2">
-          <Icon className="size-4 shrink-0 text-muted-foreground" />
-          <h1 className="text-base font-semibold tracking-tight">{tool.name}</h1>
+        <span className="h-4 w-px shrink-0 bg-border" />
+        <div className="flex min-w-0 items-center gap-1.5">
+          <Icon className="size-3.5 shrink-0 text-primary" />
+          <h1 className="truncate text-sm font-semibold tracking-tight sm:text-[15px]">
+            {tool.name}
+          </h1>
         </div>
-        <span className="hidden truncate text-xs text-muted-foreground sm:inline">
+        <span className="hidden min-w-0 truncate text-[11px] text-muted-foreground xl:inline">
           {tool.tagline}
         </span>
         {tool.runtime === "server" ? (
-          <span className="ml-auto hidden items-center gap-1 text-[11px] text-muted-foreground/70 md:inline-flex">
+          <span className="ml-auto hidden shrink-0 items-center gap-1 rounded-full bg-sky-500/8 px-2 py-1 text-[10px] text-sky-600 dark:text-sky-400 md:inline-flex">
             <Cloud className="size-3" />
             服务端运行
           </span>
         ) : (
-          <span className="ml-auto hidden items-center gap-1 text-[11px] text-muted-foreground/70 md:inline-flex">
+          <span className="ml-auto hidden shrink-0 items-center gap-1 rounded-full bg-emerald-500/8 px-2 py-1 text-[10px] text-emerald-600 dark:text-emerald-400 md:inline-flex">
             <Lock className="size-3" />
             客户端运行
           </span>
@@ -43,7 +45,7 @@ export function ToolLayout({ tool, children }: { tool: Tool; children: ReactNode
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
       ) : (
         // 普通工具：整个内容区是唯一滚动容器
-        <div className="min-h-0 flex-1 overflow-y-auto pb-2">{children}</div>
+        <div className="tool-viewport min-h-0 flex-1 overflow-y-auto">{children}</div>
       )}
     </div>
   );

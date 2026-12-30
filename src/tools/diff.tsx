@@ -39,7 +39,7 @@ export default function DiffTool() {
           <Textarea
             value={left}
             onChange={(event) => setLeft(event.target.value)}
-            className="h-[240px] resize-none"
+            className="h-[34dvh] min-h-[220px] resize-none"
             placeholder="粘贴原始内容"
           />
         </Field>
@@ -47,7 +47,7 @@ export default function DiffTool() {
           <Textarea
             value={right}
             onChange={(event) => setRight(event.target.value)}
-            className="h-[240px] resize-none"
+            className="h-[34dvh] min-h-[220px] resize-none"
             placeholder="粘贴修改后的内容"
           />
         </Field>
@@ -63,7 +63,7 @@ export default function DiffTool() {
             <Badge variant="destructive">-{stats.removed} 删除</Badge>
           </div>
         </div>
-        <div className="max-h-[520px] overflow-auto font-mono text-[12.5px] leading-6">
+        <div className="max-h-[46dvh] min-h-[240px] overflow-auto font-mono text-[12.5px] leading-6">
           {parts.map((part, index) => {
             const lines = part.value.split("\n");
             if (lines[lines.length - 1] === "") lines.pop();

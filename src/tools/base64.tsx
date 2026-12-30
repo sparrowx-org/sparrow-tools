@@ -98,7 +98,7 @@ export default function Base64Tool() {
                   setText(event.target.value);
                   setError("");
                 }}
-                className="h-[calc(100dvh-260px)] min-h-[240px] resize-none"
+                className="h-[calc(100dvh-220px)] min-h-[240px] resize-none"
                 placeholder={mode === "encode" ? "输入要编码的文本" : "粘贴 Base64 字符串"}
               />
             </Field>
@@ -108,7 +108,7 @@ export default function Base64Tool() {
             >
               <pre
                 className={cn(
-                  "h-[calc(100dvh-260px)] min-h-[240px] overflow-auto whitespace-pre-wrap break-words rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed",
+                  "h-[calc(100dvh-220px)] min-h-[240px] overflow-auto whitespace-pre-wrap break-words rounded-lg border bg-muted/30 p-3 font-mono text-[12.5px] leading-relaxed",
                   error && "border-destructive/40 bg-destructive/5",
                 )}
               >
